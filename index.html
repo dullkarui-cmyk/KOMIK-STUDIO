@@ -1,94 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KOMIKK — COMIC STUDIO</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#10101a;color:#f4f1ff;
- font-family:Arial,sans-serif;
-}
-header{
- padding:20px;background:#191827;
- border-bottom:1px solid #35304d;
-}
+body{margin:0;background:#10101a;color:#f4f1ff;font-family:Arial,sans-serif}
+header{padding:20px;background:#191827;border-bottom:1px solid #35304d}
 header h1{margin:0;color:#c3a5ff;letter-spacing:2px}
 header p{margin:7px 0 0;color:#aaa3bd;font-size:12px}
 .layout{display:flex;min-height:calc(100vh - 85px)}
-nav{
- width:220px;flex-shrink:0;padding:18px 12px;
- background:#171625;border-right:1px solid #35304d;
-}
-nav button{
- display:block;width:100%;text-align:left;
- padding:13px;margin-bottom:7px;border:0;
- border-radius:8px;background:transparent;
- color:#c7c1d7;font-size:14px;cursor:pointer;
-}
-nav button:hover,nav button.active{
- background:#30234e;color:#fff;
-}
+nav{width:220px;flex-shrink:0;padding:18px 12px;background:#171625;border-right:1px solid #35304d}
+nav button{display:block;width:100%;text-align:left;padding:13px;margin-bottom:7px;border:0;border-radius:8px;background:transparent;color:#c7c1d7;font-size:14px;cursor:pointer}
+nav button:hover,nav button.active{background:#30234e;color:#fff}
 main{flex:1;padding:25px;min-width:0}
 .page{display:none}
 .page.active{display:block}
 h2{margin-top:0}
 .subtitle{color:#aaa3bd;line-height:1.6}
-.welcome{
- padding:25px;border-radius:15px;margin-bottom:24px;
- background:linear-gradient(135deg,#30234e,#191827);
- border:1px solid #45365f;
-}
-.grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
- gap:14px;
-}
-.card{
- padding:20px;background:#1c1b2b;
- border:1px solid #38334d;border-radius:12px;
-}
+.welcome{padding:25px;border-radius:15px;margin-bottom:24px;background:linear-gradient(135deg,#30234e,#191827);border:1px solid #45365f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.card{padding:20px;background:#1c1b2b;border:1px solid #38334d;border-radius:12px;min-width:0}
 .card h3{color:#c3a5ff;margin-top:0}
-.card p{color:#aaa3bd;font-size:14px;line-height:1.5}
-.card button,.action{
- background:#7255c7;color:white;border:0;
- border-radius:7px;padding:10px 15px;
- cursor:pointer;
-}
-.info{
- padding:18px;background:#1c1b2b;
- border:1px solid #38334d;border-radius:10px;
- color:#aaa3bd;line-height:1.6;
-}
+.card p{color:#aaa3bd;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.card button,.action{background:#7255c7;color:white;border:0;border-radius:7px;padding:10px 15px;cursor:pointer}
+.info{padding:18px;background:#1c1b2b;border:1px solid #38334d;border-radius:10px;color:#aaa3bd;line-height:1.6}
+label{display:block;margin:8px 0;color:#c7c1d7;font-size:14px}
+input,textarea,select{width:100%;padding:12px;margin:0 0 10px;border-radius:7px;border:1px solid #51466b;background:#10101a;color:white;font:inherit}
+textarea{min-height:90px;resize:vertical}
+input[type=file]{padding:9px}
+.small-note{font-size:12px;color:#918aa5;line-height:1.5}
 footer{text-align:center;padding:22px;color:#817b91}
 @media(max-width:650px){
  .layout{display:block}
- nav{
-  width:100%;display:flex;overflow-x:auto;
-  gap:6px;padding:10px;border-right:0;
-  border-bottom:1px solid #35304d;
- }
- nav button{
-  width:auto;white-space:nowrap;
-  margin:0;padding:11px;
- }
+ nav{width:100%;display:flex;overflow-x:auto;gap:6px;padding:10px;border-right:0;border-bottom:1px solid #35304d}
+ nav button{width:auto;white-space:nowrap;margin:0;padding:11px}
  main{padding:18px}
 }
 </style>
 </head>
-
 <body>
-
 <header>
  <h1>KOMIKK</h1>
  <p>COMIC STUDIO — AI COMIC PRODUCTION</p>
 </header>
-
 <div class="layout">
-
-<nav>
+<nav aria-label="Navigasi studio">
  <button class="active" data-page="dashboard">⌂ Dashboard</button>
  <button data-page="projects">▣ Projects</button>
  <button data-page="references">◇ Reference Lock</button>
@@ -96,9 +54,7 @@ footer{text-align:center;padding:22px;color:#817b91}
  <button data-page="prompts">✧ Prompt Studio</button>
  <button data-page="gallery">▧ Production Gallery</button>
 </nav>
-
 <main>
-
 <section class="page active" id="dashboard">
  <div class="welcome">
   <h2>Selamat Datang di Comic Studio</h2>
@@ -108,487 +64,266 @@ footer{text-align:center;padding:22px;color:#817b91}
  <div class="grid">
   <div class="card"><h3>Projects</h3><p>Kelola semua proyek komik.</p></div>
   <div class="card"><h3>Reference Lock</h3><p>Atur referensi visual resmi.</p></div>
-  <div class="card"><h3>Episodes</h3><p>Atur episode dan slide.</p></div>
+  <div class="card"><h3>Episodes</h3><p>Atur episode dan 24 slide.</p></div>
   <div class="card"><h3>Prompt Studio</h3><p>Persiapkan prompt gambar.</p></div>
   <div class="card"><h3>Gallery</h3><p>Lihat hasil produksi.</p></div>
  </div>
 </section>
 
-
 <section class="page" id="projects">
-  <h2>Projects Manager</h2>
-  <p class="subtitle">Kelola seluruh proyek komik KOMIKK.</p>
-
-  <div class="card">
-    <h3>Tambah Proyek Baru</h3>
-
-    <input id="projectName"
-      placeholder="Nama proyek..."
-      style="width:100%;padding:12px;margin-bottom:10px;border-radius:7px;border:1px solid #51466b;background:#10101a;color:white;">
-
-    <textarea id="projectDescription"
-      placeholder="Deskripsi proyek..."
-      style="width:100%;padding:12px;margin-bottom:10px;border-radius:7px;border:1px solid #51466b;background:#10101a;color:white;min-height:80px;"></textarea>
-
-    <button class="action" onclick="addProject()">+ Tambah Proyek</button>
-  </div>
-
-  <h3 style="margin-top:25px;">Daftar Proyek</h3>
-  <div id="projectList" class="grid"></div>
+ <h2>Projects Manager</h2>
+ <p class="subtitle">Kelola seluruh proyek komik KOMIKK.</p>
+ <div class="card">
+  <h3>Tambah Proyek Baru</h3>
+  <input id="projectName" placeholder="Nama proyek...">
+  <textarea id="projectDescription" placeholder="Deskripsi proyek..."></textarea>
+  <button class="action" onclick="addProject()">+ Tambah Proyek</button>
+ </div>
+ <h3 style="margin-top:25px">Daftar Proyek</h3>
+ <div id="projectList" class="grid"></div>
 </section>
 
 <section class="page" id="references">
-
-<section class="page" id="references">
-  <h2>Reference Lock</h2>
-  <p class="subtitle">
-    Perpustakaan referensi resmi karakter, kostum,
-    senjata, lokasi, dan objek komik.
-  </p>
-
-  <div class="card">
-    <h3>Tambah Referensi</h3>
-
-    <label>Nama referensi</label>
-    <input id="refName" placeholder="Contoh: Xuan Tian Dewasa">
-
-    <br><br>
-    <label>Kategori</label>
-    <select id="refCategory">
-      <option value="Karakter">Karakter</option>
-      <option value="Kostum">Kostum</option>
-      <option value="Senjata">Senjata</option>
-      <option value="Lokasi">Lokasi</option>
-      <option value="Makhluk">Makhluk</option>
-      <option value="Objek">Objek</option>
-    </select>
-
-    <br><br>
-    <label>Catatan desain</label>
-    <textarea id="refNotes" placeholder="Ciri khas dan detail referensi..."></textarea>
-
-    <br><br>
-    <label>Gambar referensi</label>
-    <input id="refImage" type="file" accept="image/*">
-
-    <br><br>
-    <button class="action" onclick="addReference()">
-      + Simpan Referensi
-    </button>
-  </div>
-
-  <h3 style="margin-top:25px">Daftar Referensi</h3>
-  <div id="referenceList" class="grid"></div>
+ <h2>Reference Lock</h2>
+ <p class="subtitle">Perpustakaan referensi resmi karakter, kostum, senjata, lokasi, dan objek komik.</p>
+ <div class="card">
+  <h3>Tambah Referensi</h3>
+  <label for="refName">Nama referensi</label>
+  <input id="refName" placeholder="Contoh: Xuan Tian Dewasa">
+  <label for="refCategory">Kategori</label>
+  <select id="refCategory">
+   <option value="Karakter">Karakter</option><option value="Kostum">Kostum</option>
+   <option value="Senjata">Senjata</option><option value="Lokasi">Lokasi</option>
+   <option value="Makhluk">Makhluk</option><option value="Objek">Objek</option>
+  </select>
+  <label for="refNotes">Catatan desain</label>
+  <textarea id="refNotes" placeholder="Ciri khas dan detail referensi..."></textarea>
+  <label for="refImage">Gambar referensi</label>
+  <input id="refImage" type="file" accept="image/*">
+  <button class="action" onclick="addReference()">+ Simpan Referensi</button>
+  <p class="small-note">Referensi tersimpan di browser/perangkat ini. Lock mencegah penghapusan lewat tombol di halaman, bukan penguncian keamanan permanen.</p>
+ </div>
+ <h3 style="margin-top:25px">Daftar Referensi</h3>
+ <div id="referenceList" class="grid"></div>
 </section>
 
 <section class="page" id="episodes">
-  <h2>Episode Manager</h2>
-<p class="subtitle">
-  Kelola episode komik dan produksi 24 slide.
-</p>
-
-<div class="card">
+ <h2>Episode Manager</h2>
+ <p class="subtitle">Kelola episode komik. Setiap episode memiliki target tepat 24 slide.</p>
+ <div class="card">
   <h3>Buat Episode Baru</h3>
-
-  <label>Nama proyek</label>
+  <label for="episodeProject">Nama proyek</label>
   <input id="episodeProject" placeholder="Contoh: REBORN">
-
-  <br><br>
-  <label>Nomor episode</label>
-  <input id="episodeNumber" type="number" min="1">
-
-  <br><br>
-  <label>Judul episode</label>
+  <label for="episodeNumber">Nomor episode</label>
+  <input id="episodeNumber" type="number" min="1" step="1" placeholder="1">
+  <label for="episodeTitle">Judul episode</label>
   <input id="episodeTitle" placeholder="Judul episode">
+  <label for="episodeSummary">Ringkasan cerita</label>
+  <textarea id="episodeSummary" placeholder="Tuliskan ringkasan cerita..."></textarea>
+  <button class="action" onclick="addEpisode()">+ Buat Episode</button>
+ </div>
+ <h3 style="margin-top:25px">Daftar Episode</h3>
+ <div id="episodeList" class="grid"></div>
+</section>
 
-  <br><br>
-  <label>Ringkasan cerita</label>
-  <textarea id="episodeSummary"></textarea>
-
-  <br><br>
-  <button class="action" onclick="addEpisode()">
-    + Buat Episode
-  </button>
-</div>
-
-<h3 style="margin-top:25px">Daftar Episode</h3>
-<div id="episodeList" class="grid"></div>
+<section class="page" id="prompts">
+ <h2>Prompt Studio</h2>
+ <p class="subtitle">Siapkan konsep prompt visual untuk diteruskan ke generator gambar yang didukung.</p>
+ <div class="card">
+  <label for="promptProject">Nama proyek</label>
+  <input id="promptProject" placeholder="Contoh: REBORN — THE SUPREME GOD KING">
+  <label for="promptSlide">Nomor slide</label>
+  <input id="promptSlide" type="number" min="1" max="24" placeholder="1">
+  <label for="promptBrief">Arahan adegan dan detail visual</label>
+  <textarea id="promptBrief" placeholder="Tuliskan adegan, karakter, latar, panel, dan dialog..."></textarea>
+  <button class="action" onclick="buildPrompt()">Susun Prompt</button>
+  <div id="promptOutput" class="info" style="margin-top:15px;white-space:pre-wrap">Prompt yang disusun akan muncul di sini.</div>
+  <button class="action" style="margin-top:10px" onclick="copyPrompt()">Salin Prompt</button>
+ </div>
+ <p class="small-note">Halaman ini menyiapkan dan menyalin prompt. Pengiriman otomatis ke layanan generator gambar belum terhubung.</p>
+</section>
 
 <section class="page" id="gallery">
  <h2>Production Gallery</h2>
  <p class="subtitle">Pusat pengelolaan hasil gambar komik.</p>
- <div class="info">
-  Belum ada hasil produksi. Galeri dan penyimpanan gambar akan dibuat pada tahap berikutnya.
- </div>
+ <div class="info">Belum ada hasil produksi. Galeri dan penyimpanan gambar akan dibuat pada tahap berikutnya.</div>
 </section>
-
 </main>
 </div>
-
 <footer>KOMIKK COMIC STUDIO © 2026</footer>
 
 <script>
 const navButtons = document.querySelectorAll("[data-page]");
 const pages = document.querySelectorAll(".page");
 
-function openPage(id){
- pages.forEach(page=>{
-  page.classList.toggle("active",page.id===id);
- });
- navButtons.forEach(button=>{
-  button.classList.toggle("active",button.dataset.page===id);
- });
- window.scrollTo(0,0);
+function openPage(id) {
+ pages.forEach(page => page.classList.toggle("active", page.id === id));
+ navButtons.forEach(button => button.classList.toggle("active", button.dataset.page === id));
+ window.scrollTo(0, 0);
 }
+navButtons.forEach(button => button.addEventListener("click", () => openPage(button.dataset.page)));
 
-navButtons.forEach(button=>{
- button.addEventListener("click",()=>{
-  openPage(button.dataset.page);
- });
-});
+const defaultProjects = [{name:"REBORN — THE SUPREME GOD KING",description:"Komik webtoon fantasi dan kultivasi."}];
+let projects;
+try {
+ const savedProjects = JSON.parse(localStorage.getItem("komikk_projects") || "null");
+ projects = Array.isArray(savedProjects) ? savedProjects : defaultProjects;
+} catch (_) { projects = defaultProjects; }
 
-document.querySelectorAll("[data-go]").forEach(button=>{
- button.addEventListener("click",()=>{
-  openPage(button.dataset.go);
- });
-});
-
-const defaultProjects = [
-  {
-    name: "REBORN — THE SUPREME GOD KING",
-    description: "Komik webtoon fantasi dan kultivasi."
-  }
-];
-
-let projects = JSON.parse(
-  localStorage.getItem("komikk_projects") || "null"
-) || defaultProjects;
-
-function saveProjects() {
-  localStorage.setItem(
-    "komikk_projects",
-    JSON.stringify(projects)
-  );
-}
-
+function saveProjects() { localStorage.setItem("komikk_projects", JSON.stringify(projects)); }
 function renderProjects() {
-  const list = document.getElementById("projectList");
-  if (!list) return;
-
-  list.innerHTML = "";
-
-  projects.forEach((project, index) => {
-    const card = document.createElement("div");
-    card.className = "card";
-
-    const title = document.createElement("h3");
-    title.textContent = project.name;
-
-    const description = document.createElement("p");
-    description.textContent = project.description;
-
-    const remove = document.createElement("button");
-    remove.className = "action";
-    remove.textContent = "Hapus";
-    remove.style.background = "#8b354e";
-
-    remove.onclick = () => {
-      if (confirm("Hapus proyek ini?")) {
-        projects.splice(index, 1);
-        saveProjects();
-        renderProjects();
-      }
-    };
-
-    card.append(title, description, remove);
-    list.appendChild(card);
-  });
+ const list = document.getElementById("projectList");
+ list.innerHTML = "";
+ projects.forEach((project, index) => {
+  const card = document.createElement("div"); card.className = "card";
+  const title = document.createElement("h3"); title.textContent = project.name;
+  const description = document.createElement("p"); description.textContent = project.description || "";
+  const remove = document.createElement("button"); remove.className = "action"; remove.textContent = "Hapus"; remove.style.background = "#8b354e";
+  remove.onclick = () => { if (confirm("Hapus proyek ini?")) { projects.splice(index,1); saveProjects(); renderProjects(); } };
+  card.append(title,description,remove); list.appendChild(card);
+ });
+ if (!projects.length) list.textContent = "Belum ada proyek.";
 }
-
 function addProject() {
-  const name = document.getElementById("projectName").value.trim();
-  const description = document.getElementById("projectDescription").value.trim();
-
-  if (!name) {
-    alert("Masukkan nama proyek terlebih dahulu.");
-    return;
-  }
-
-  projects.push({ name, description });
-  saveProjects();
-
-  document.getElementById("projectName").value = "";
-  document.getElementById("projectDescription").value = "";
-
-  renderProjects();
+ const name = document.getElementById("projectName").value.trim();
+ const description = document.getElementById("projectDescription").value.trim();
+ if (!name) { alert("Masukkan nama proyek terlebih dahulu."); return; }
+ projects.push({name,description}); saveProjects();
+ document.getElementById("projectName").value = "";
+ document.getElementById("projectDescription").value = "";
+ renderProjects();
 }
-
 renderProjects();
 
- 
 const refDBRequest = indexedDB.open("KOMIKK_Reference_DB", 1);
-
 let refDB;
-
-refDBRequest.onupgradeneeded = function(event) {
-  const db = event.target.result;
-  if (!db.objectStoreNames.contains("references")) {
-    db.createObjectStore("references", { keyPath: "id" });
-  }
+refDBRequest.onupgradeneeded = event => {
+ const db = event.target.result;
+ if (!db.objectStoreNames.contains("references")) db.createObjectStore("references", {keyPath:"id"});
 };
-
-refDBRequest.onsuccess = function(event) {
-  refDB = event.target.result;
-  renderReferences();
-};
-
-refDBRequest.onerror = function() {
-  alert("Penyimpanan referensi gagal dibuka.");
-};
+refDBRequest.onsuccess = event => { refDB = event.target.result; renderReferences(); };
+refDBRequest.onerror = () => alert("Penyimpanan referensi gagal dibuka.");
 
 function addReference() {
-  const name = document.getElementById("refName").value.trim();
-  const category = document.getElementById("refCategory").value;
-  const notes = document.getElementById("refNotes").value.trim();
-  const file = document.getElementById("refImage").files[0];
-
-  if (!name || !file) {
-    alert("Isi nama dan pilih gambar referensi.");
-    return;
-  }
-
-  if (!file.type.startsWith("image/")) {
-    alert("File harus berupa gambar.");
-    return;
-  }
-
-  const record = {
-    id: Date.now(),
-    name,
-    category,
-    notes,
-    image: file,
-    locked: false,
-    createdAt: new Date().toISOString()
-  };
-
-  const transaction = refDB.transaction("references", "readwrite");
-  transaction.objectStore("references").add(record);
-
-  transaction.oncomplete = function() {
-    document.getElementById("refName").value = "";
-    document.getElementById("refNotes").value = "";
-    document.getElementById("refImage").value = "";
-    renderReferences();
-    alert("Referensi berhasil disimpan.");
-  };
-
-  transaction.onerror = function() {
-    alert("Gagal menyimpan gambar. Coba gambar yang lebih kecil.");
-  };
+ if (!refDB) { alert("Penyimpanan referensi belum siap. Muat ulang halaman."); return; }
+ const name = document.getElementById("refName").value.trim();
+ const category = document.getElementById("refCategory").value;
+ const notes = document.getElementById("refNotes").value.trim();
+ const file = document.getElementById("refImage").files[0];
+ if (!name || !file) { alert("Isi nama dan pilih gambar referensi."); return; }
+ if (!file.type.startsWith("image/")) { alert("File harus berupa gambar."); return; }
+ const record = {id:Date.now(),name,category,notes,image:file,locked:false,createdAt:new Date().toISOString()};
+ const transaction = refDB.transaction("references","readwrite");
+ transaction.objectStore("references").add(record);
+ transaction.oncomplete = () => {
+  document.getElementById("refName").value = "";
+  document.getElementById("refNotes").value = "";
+  document.getElementById("refImage").value = "";
+  renderReferences(); alert("Referensi berhasil disimpan.");
+ };
+ transaction.onerror = () => alert("Gagal menyimpan gambar. Coba gambar yang lebih kecil.");
 }
-
 function renderReferences() {
-  if (!refDB) return;
-
-  const list = document.getElementById("referenceList");
-  if (!list) return;
-
+ const list = document.getElementById("referenceList");
+ if (!list || !refDB) return;
+ list.innerHTML = "";
+ const transaction = refDB.transaction("references","readonly");
+ const request = transaction.objectStore("references").getAll();
+ request.onsuccess = () => {
   list.innerHTML = "";
-
-  const transaction = refDB.transaction("references", "readonly");
-  const request = transaction.objectStore("references").getAll();
-
-  request.onsuccess = function() {
-    list.innerHTML = "";
-
-    request.result.forEach(ref => {
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const image = document.createElement("img");
-      image.src = URL.createObjectURL(ref.image);
-      image.style.width = "100%";
-      image.style.borderRadius = "8px";
-      image.style.objectFit = "contain";
-
-      const title = document.createElement("h3");
-      title.textContent = ref.name;
-
-      const category = document.createElement("p");
-      category.textContent = "Kategori: " + ref.category;
-
-      const notes = document.createElement("p");
-      notes.textContent = ref.notes || "Tidak ada catatan.";
-
-      const status = document.createElement("p");
-      status.textContent = ref.locked ? "🔒 LOCKED" : "Belum dikunci";
-
-      const lockButton = document.createElement("button");
-      lockButton.className = "action";
-      lockButton.textContent = ref.locked ? "Buka Lock" : "Lock Referensi";
-
-      lockButton.onclick = function() {
-        const message = ref.locked
-          ? "Yakin ingin membuka kunci referensi ini?"
-          : "Kunci referensi ini agar tidak bisa dihapus tanpa membuka lock?";
-
-        if (!confirm(message)) return;
-
-        updateReference(ref.id, { locked: !ref.locked });
-      };
-
-      card.append(image, title, category, notes, status, lockButton);
-
-      if (!ref.locked) {
-        const deleteButton = document.createElement("button");
-        deleteButton.className = "action";
-        deleteButton.style.background = "#8b354e";
-        deleteButton.style.marginLeft = "7px";
-        deleteButton.textContent = "Hapus";
-
-        deleteButton.onclick = function() {
-          if (confirm("Hapus referensi ini?")) {
-            deleteReference(ref.id);
-          }
-        };
-
-        card.appendChild(deleteButton);
-      }
-
-      list.appendChild(card);
-    });
-
-    if (request.result.length === 0) {
-      list.textContent = "Belum ada referensi tersimpan.";
-    }
-  };
+  request.result.forEach(ref => {
+   const card = document.createElement("div"); card.className = "card";
+   const image = document.createElement("img");
+   image.src = URL.createObjectURL(ref.image); image.alt = ref.name;
+   image.style.width = "100%"; image.style.maxHeight = "260px"; image.style.borderRadius = "8px"; image.style.objectFit = "contain";
+   const title = document.createElement("h3"); title.textContent = ref.name;
+   const category = document.createElement("p"); category.textContent = "Kategori: " + ref.category;
+   const notes = document.createElement("p"); notes.textContent = ref.notes || "Tidak ada catatan.";
+   const status = document.createElement("p"); status.textContent = ref.locked ? "🔒 LOCKED" : "Belum dikunci";
+   const lockButton = document.createElement("button"); lockButton.className = "action"; lockButton.textContent = ref.locked ? "Buka Lock" : "Lock Referensi";
+   lockButton.onclick = () => {
+    const message = ref.locked ? "Yakin ingin membuka kunci referensi ini?" : "Kunci referensi ini agar tidak bisa dihapus lewat halaman?";
+    if (confirm(message)) updateReference(ref.id,{locked:!ref.locked});
+   };
+   card.append(image,title,category,notes,status,lockButton);
+   if (!ref.locked) {
+    const deleteButton = document.createElement("button"); deleteButton.className = "action"; deleteButton.style.background = "#8b354e"; deleteButton.style.marginLeft = "7px"; deleteButton.style.marginTop = "7px"; deleteButton.textContent = "Hapus";
+    deleteButton.onclick = () => { if (confirm("Hapus referensi ini?")) deleteReference(ref.id); };
+    card.appendChild(deleteButton);
+   }
+   list.appendChild(card);
+  });
+  if (!request.result.length) list.textContent = "Belum ada referensi tersimpan.";
+ };
 }
-
 function updateReference(id, changes) {
-  const transaction = refDB.transaction("references", "readwrite");
-  const store = transaction.objectStore("references");
-  const request = store.get(id);
-
-  request.onsuccess = function() {
-    const ref = request.result;
-    if (!ref) return;
-
-    Object.assign(ref, changes);
-    store.put(ref);
-  };
-
-  transaction.oncomplete = renderReferences;
+ const transaction = refDB.transaction("references","readwrite");
+ const store = transaction.objectStore("references");
+ const request = store.get(id);
+ request.onsuccess = () => { const ref = request.result; if (ref) { Object.assign(ref,changes); store.put(ref); } };
+ transaction.oncomplete = renderReferences;
 }
-
 function deleteReference(id) {
-  const transaction = refDB.transaction("references", "readwrite");
-  transaction.objectStore("references").delete(id);
-  transaction.oncomplete = renderReferences;
+ const transaction = refDB.transaction("references","readwrite");
+ transaction.objectStore("references").delete(id);
+ transaction.oncomplete = renderReferences;
 }
 
 const episodeKey = "komikk_episodes";
-
-let episodes = JSON.parse(
-  localStorage.getItem(episodeKey) || "[]"
-);
-
-function saveEpisodes() {
-  localStorage.setItem(
-    episodeKey,
-    JSON.stringify(episodes)
-  );
-}
-
+let episodes;
+try {
+ const savedEpisodes = JSON.parse(localStorage.getItem(episodeKey) || "[]");
+ episodes = Array.isArray(savedEpisodes) ? savedEpisodes : [];
+} catch (_) { episodes = []; }
+function saveEpisodes() { localStorage.setItem(episodeKey,JSON.stringify(episodes)); }
 function addEpisode() {
-  const project = document
-    .getElementById("episodeProject").value.trim();
-
-  const number = Number(
-    document.getElementById("episodeNumber").value
-  );
-
-  const title = document
-    .getElementById("episodeTitle").value.trim();
-
-  const summary = document
-    .getElementById("episodeSummary").value.trim();
-
-  if (!project || !number || !title) {
-    alert("Isi nama proyek, nomor, dan judul episode.");
-    return;
-  }
-
-  const duplicate = episodes.some(ep =>
-    ep.project.toLowerCase() === project.toLowerCase() &&
-    ep.number === number
-  );
-
-  if (duplicate) {
-    alert("Nomor episode ini sudah digunakan dalam proyek tersebut.");
-    return;
-  }
-
-  episodes.push({
-    id: Date.now(),
-    project,
-    number,
-    title,
-    summary,
-    totalSlides: 24,
-    status: "Belum dimulai"
-  });
-
-  saveEpisodes();
-  renderEpisodes();
-
-  document.getElementById("episodeProject").value = "";
-  document.getElementById("episodeNumber").value = "";
-  document.getElementById("episodeTitle").value = "";
-  document.getElementById("episodeSummary").value = "";
-
-  alert("Episode berhasil dibuat!");
+ const project = document.getElementById("episodeProject").value.trim();
+ const number = Number(document.getElementById("episodeNumber").value);
+ const title = document.getElementById("episodeTitle").value.trim();
+ const summary = document.getElementById("episodeSummary").value.trim();
+ if (!project || !Number.isInteger(number) || number < 1 || !title) { alert("Isi nama proyek, nomor episode yang valid, dan judul episode."); return; }
+ const duplicate = episodes.some(ep => ep.project.toLowerCase() === project.toLowerCase() && ep.number === number);
+ if (duplicate) { alert("Nomor episode ini sudah digunakan dalam proyek tersebut."); return; }
+ episodes.push({id:Date.now(),project,number,title,summary,totalSlides:24,status:"Belum dimulai"});
+ saveEpisodes(); renderEpisodes();
+ document.getElementById("episodeProject").value = "";
+ document.getElementById("episodeNumber").value = "";
+ document.getElementById("episodeTitle").value = "";
+ document.getElementById("episodeSummary").value = "";
+ alert("Episode berhasil dibuat!");
 }
-
 function renderEpisodes() {
-  const list = document.getElementById("episodeList");
-  if (!list) return;
-
-  list.innerHTML = "";
-
-  episodes.forEach(ep => {
-    const card = document.createElement("div");
-    card.className = "card";
-
-    const heading = document.createElement("h3");
-    heading.textContent =
-      ep.project + " — Episode " + ep.number;
-
-    const title = document.createElement("p");
-    title.textContent = ep.title;
-
-    const summary = document.createElement("p");
-    summary.textContent =
-      ep.summary || "Belum ada ringkasan.";
-
-    const slides = document.createElement("p");
-    slides.textContent = "Target: " + ep.totalSlides + " slide";
-
-    const status = document.createElement("p");
-    status.textContent = "Status: " + ep.status;
-
-    card.append(heading, title, summary, slides, status);
-    list.appendChild(card);
-  });
-
-  if (episodes.length === 0) {
-    list.textContent = "Belum ada episode.";
-  }
+ const list = document.getElementById("episodeList");
+ list.innerHTML = "";
+ episodes.forEach((ep,index) => {
+  const card = document.createElement("div"); card.className = "card";
+  const heading = document.createElement("h3"); heading.textContent = ep.project + " — Episode " + ep.number;
+  const title = document.createElement("p"); title.textContent = ep.title;
+  const summary = document.createElement("p"); summary.textContent = ep.summary || "Belum ada ringkasan.";
+  const slides = document.createElement("p"); slides.textContent = "Target: 24 slide";
+  const status = document.createElement("p"); status.textContent = "Status: " + (ep.status || "Belum dimulai");
+  const remove = document.createElement("button"); remove.className = "action"; remove.style.background = "#8b354e"; remove.textContent = "Hapus episode";
+  remove.onclick = () => { if (confirm("Hapus episode ini?")) { episodes.splice(index,1); saveEpisodes(); renderEpisodes(); } };
+  card.append(heading,title,summary,slides,status,remove); list.appendChild(card);
+ });
+ if (!episodes.length) list.textContent = "Belum ada episode.";
 }
-
 renderEpisodes();
 
+function buildPrompt() {
+ const project = document.getElementById("promptProject").value.trim() || "Nama proyek belum diisi";
+ const slide = document.getElementById("promptSlide").value || "Belum ditentukan";
+ const brief = document.getElementById("promptBrief").value.trim() || "Arahan visual belum diisi";
+ const output = `PROJECT: ${project}\nSLIDE: ${slide}\nFORMAT: Vertical 9:16 full-color webtoon illustration.\nVISUAL DIRECTION: ${brief}\nCONTINUITY: Follow the project's approved locked character and visual references. Keep all visible dialogue and text in Indonesian.`;
+ document.getElementById("promptOutput").textContent = output;
+}
+function copyPrompt() {
+ const text = document.getElementById("promptOutput").textContent;
+ if (!text || text === "Prompt yang disusun akan muncul di sini.") { alert("Susun prompt terlebih dahulu."); return; }
+ if (navigator.clipboard && navigator.clipboard.writeText) {
+  navigator.clipboard.writeText(text).then(() => alert("Prompt berhasil disalin.")).catch(() => alert("Gagal menyalin otomatis. Pilih dan salin teks secara manual."));
+ } else { alert("Pilih dan salin teks prompt secara manual."); }
+}
 </script>
-
 </body>
 </html>
