@@ -182,13 +182,37 @@ footer{text-align:center;padding:22px;color:#817b91}
 </section>
 
 <section class="page" id="episodes">
- <h2>Episodes</h2>
- <p class="subtitle">Pengelolaan episode dan 24 slide setiap episode.</p>
- <div class="card">
-  <h3>REBORN — THE SUPREME GOD KING</h3>
-  <p>Format produksi: 24 slide per episode.</p>
-  <p>Setiap slide berupa satu gambar utuh dengan jumlah panel fleksibel.</p>
- </div>
+  <h2>Episode Manager</h2>
+  <p class="subtitle">
+    Kelola episode komik dan produksi 24 slide.
+  </p>
+
+  <div class="card">
+    <h3>Buat Episode Baru</h3>
+
+    <label>Nama proyek</label>
+    <input id="episodeProject" placeholder="Contoh: REBORN">
+
+    <br><br>
+    <label>Nomor episode</label>
+    <input id="episodeNumber" type="number" min="1" placeholder="1">
+
+    <br><br>
+    <label>Judul episode</label>
+    <input id="episodeTitle" placeholder="Judul episode">
+
+    <br><br>
+    <label>Ringkasan cerita</label>
+    <textarea id="episodeSummary" placeholder="Tuliskan ringkasan cerita..."></textarea>
+
+    <br><br>
+    <button class="action" onclick="addEpisode()">
+      + Buat Episode
+    </button>
+  </div>
+
+  <h3 style="margin-top:25px">Daftar Episode</h3>
+  <div id="episodeList" class="grid"></div>
 </section>
 
 <section class="page" id="prompts">
@@ -471,6 +495,107 @@ function deleteReference(id) {
   transaction.objectStore("references").delete(id);
   transaction.oncomplete = renderReferences;
 }
+
+const episodeKey = "komikk_episodes";
+
+let episodes = JSON.parse(
+  localStorage.getItem(episodeKey) || "[]"
+);
+
+function saveEpisodes() {
+  localStorage.setItem(
+    episodeKey,
+    JSON.stringify(episodes)
+  );
+}
+
+function addEpisode() {
+  const project = document
+    .getElementById("episodeProject").value.trim();
+
+  const number = Number(
+    document.getElementById("episodeNumber").value
+  );
+
+  const title = document
+    .getElementById("episodeTitle").value.trim();
+
+  const summary = document
+    .getElementById("episodeSummary").value.trim();
+
+  if (!project || !number || !title) {
+    alert("Isi nama proyek, nomor, dan judul episode.");
+    return;
+  }
+
+  const duplicate = episodes.some(ep =>
+    ep.project.toLowerCase() === project.toLowerCase() &&
+    ep.number === number
+  );
+
+  if (duplicate) {
+    alert("Nomor episode ini sudah digunakan dalam proyek tersebut.");
+    return;
+  }
+
+  episodes.push({
+    id: Date.now(),
+    project,
+    number,
+    title,
+    summary,
+    totalSlides: 24,
+    status: "Belum dimulai"
+  });
+
+  saveEpisodes();
+  renderEpisodes();
+
+  document.getElementById("episodeProject").value = "";
+  document.getElementById("episodeNumber").value = "";
+  document.getElementById("episodeTitle").value = "";
+  document.getElementById("episodeSummary").value = "";
+
+  alert("Episode berhasil dibuat!");
+}
+
+function renderEpisodes() {
+  const list = document.getElementById("episodeList");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  episodes.forEach(ep => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const heading = document.createElement("h3");
+    heading.textContent =
+      ep.project + " — Episode " + ep.number;
+
+    const title = document.createElement("p");
+    title.textContent = ep.title;
+
+    const summary = document.createElement("p");
+    summary.textContent =
+      ep.summary || "Belum ada ringkasan.";
+
+    const slides = document.createElement("p");
+    slides.textContent = "Target: " + ep.totalSlides + " slide";
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + ep.status;
+
+    card.append(heading, title, summary, slides, status);
+    list.appendChild(card);
+  });
+
+  if (episodes.length === 0) {
+    list.textContent = "Belum ada episode.";
+  }
+}
+
+renderEpisodes();
 
 </script>
 
