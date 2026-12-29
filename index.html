@@ -30,6 +30,10 @@ label{display:block;margin:8px 0;color:#c7c1d7;font-size:14px}
 input,textarea,select{width:100%;padding:12px;margin:0 0 10px;border-radius:7px;border:1px solid #51466b;background:#10101a;color:white;font:inherit}
 textarea{min-height:90px;resize:vertical}
 input[type=file]{padding:9px}
+.gallery-image{width:100%;aspect-ratio:3/4;object-fit:contain;background:#10101a;border-radius:8px;border:1px solid #38334d}
+.gallery-meta{font-size:12px;color:#aaa3bd;line-height:1.6;overflow-wrap:anywhere}
+.button-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.button-row button{flex:1;min-width:110px}
 .small-note{font-size:12px;color:#918aa5;line-height:1.5}
 footer{text-align:center;padding:22px;color:#817b91}
 @media(max-width:650px){
@@ -145,8 +149,28 @@ footer{text-align:center;padding:22px;color:#817b91}
 
 <section class="page" id="gallery">
  <h2>Production Gallery</h2>
- <p class="subtitle">Pusat pengelolaan hasil gambar komik.</p>
- <div class="info">Belum ada hasil produksi. Galeri dan penyimpanan gambar akan dibuat pada tahap berikutnya.</div>
+ <p class="subtitle">Simpan, lihat, dan kelompokkan hasil gambar berdasarkan proyek, episode, dan nomor slide.</p>
+ <div class="card">
+  <h3>Tambah Hasil Produksi</h3>
+  <label for="productionProject">Proyek</label>
+  <select id="productionProject"><option value="">Pilih proyek</option></select>
+  <label for="productionEpisode">Episode</label>
+  <select id="productionEpisode"><option value="">Pilih episode</option></select>
+  <label for="productionSlide">Nomor slide (opsional)</label>
+  <input id="productionSlide" type="number" min="1" max="24" placeholder="Contoh: 1">
+  <label for="productionTitle">Nama hasil (opsional)</label>
+  <input id="productionTitle" placeholder="Contoh: Xuan Tian — Slide 1">
+  <label for="productionFiles">Pilih gambar</label>
+  <input id="productionFiles" type="file" accept="image/*" multiple>
+  <button class="action" onclick="saveProductions()">+ Simpan ke Gallery</button>
+  <p class="small-note">Gambar disimpan di penyimpanan browser/perangkat ini (IndexedDB), bukan di GitHub. Gunakan gambar berukuran wajar; batas 15 MB per gambar. Simpan salinan asli di perangkat agar aman.</p>
+ </div>
+ <div style="margin-top:24px">
+  <h3>Hasil Produksi</h3>
+  <label for="galleryFilter">Filter proyek</label>
+  <select id="galleryFilter" onchange="renderGallery()"><option value="">Semua proyek</option></select>
+  <div id="productionList" class="grid" style="margin-top:14px"></div>
+ </div>
 </section>
 </main>
 </div>
@@ -188,20 +212,26 @@ function addProject() {
  const name = document.getElementById("projectName").value.trim();
  const description = document.getElementById("projectDescription").value.trim();
  if (!name) { alert("Masukkan nama proyek terlebih dahulu."); return; }
- projects.push({name,description}); saveProjects();
+ projects.push({name,description}); saveProjects(); renderGalleryProjectOptions();
  document.getElementById("projectName").value = "";
  document.getElementById("projectDescription").value = "";
  renderProjects();
 }
 renderProjects();
 
-const refDBRequest = indexedDB.open("KOMIKK_Reference_DB", 1);
+const refDBRequest = indexedDB.open("KOMIKK_Reference_DB", 2);
 let refDB;
 refDBRequest.onupgradeneeded = event => {
  const db = event.target.result;
  if (!db.objectStoreNames.contains("references")) db.createObjectStore("references", {keyPath:"id"});
+ if (!db.objectStoreNames.contains("productions")) db.createObjectStore("productions", {keyPath:"id"});
 };
-refDBRequest.onsuccess = event => { refDB = event.target.result; renderReferences(); };
+refDBRequest.onsuccess = event => {
+ refDB = event.target.result;
+ renderReferences();
+ renderGalleryProjectOptions();
+ renderGallery();
+};
 refDBRequest.onerror = () => alert("Penyimpanan referensi gagal dibuka.");
 
 function addReference() {
@@ -285,7 +315,7 @@ function addEpisode() {
  const duplicate = episodes.some(ep => ep.project.toLowerCase() === project.toLowerCase() && ep.number === number);
  if (duplicate) { alert("Nomor episode ini sudah digunakan dalam proyek tersebut."); return; }
  episodes.push({id:Date.now(),project,number,title,summary,totalSlides:24,status:"Belum dimulai"});
- saveEpisodes(); renderEpisodes();
+ saveEpisodes(); renderEpisodes(); renderGalleryEpisodeOptions();
  document.getElementById("episodeProject").value = "";
  document.getElementById("episodeNumber").value = "";
  document.getElementById("episodeTitle").value = "";
@@ -310,20 +340,40 @@ function renderEpisodes() {
 }
 renderEpisodes();
 
-function buildPrompt() {
- const project = document.getElementById("promptProject").value.trim() || "Nama proyek belum diisi";
- const slide = document.getElementById("promptSlide").value || "Belum ditentukan";
- const brief = document.getElementById("promptBrief").value.trim() || "Arahan visual belum diisi";
- const output = `PROJECT: ${project}\nSLIDE: ${slide}\nFORMAT: Vertical 9:16 full-color webtoon illustration.\nVISUAL DIRECTION: ${brief}\nCONTINUITY: Follow the project's approved locked character and visual references. Keep all visible dialogue and text in Indonesian.`;
- document.getElementById("promptOutput").textContent = output;
+
+function getEpisodesForProject(projectName) {
+ return episodes.filter(ep => ep.project === projectName);
 }
-function copyPrompt() {
- const text = document.getElementById("promptOutput").textContent;
- if (!text || text === "Prompt yang disusun akan muncul di sini.") { alert("Susun prompt terlebih dahulu."); return; }
- if (navigator.clipboard && navigator.clipboard.writeText) {
-  navigator.clipboard.writeText(text).then(() => alert("Prompt berhasil disalin.")).catch(() => alert("Gagal menyalin otomatis. Pilih dan salin teks secara manual."));
- } else { alert("Pilih dan salin teks prompt secara manual."); }
+function renderGalleryProjectOptions() {
+ const projectSelect = document.getElementById("productionProject");
+ const filterSelect = document.getElementById("galleryFilter");
+ if (!projectSelect || !filterSelect) return;
+ const currentProject = projectSelect.value;
+ const currentFilter = filterSelect.value;
+ projectSelect.innerHTML = '<option value="">Pilih proyek</option>';
+ filterSelect.innerHTML = '<option value="">Semua proyek</option>';
+ projects.forEach(project => {
+  const option = document.createElement("option"); option.value = project.name; option.textContent = project.name;
+  projectSelect.appendChild(option);
+  const filterOption = document.createElement("option"); filterOption.value = project.name; filterOption.textContent = project.name;
+  filterSelect.appendChild(filterOption);
+ });
+ if (projects.some(p => p.name === currentProject)) projectSelect.value = currentProject;
+ if (projects.some(p => p.name === currentFilter)) filterSelect.value = currentFilter;
+ renderGalleryEpisodeOptions();
 }
-</script>
-</body>
-</html>
+function renderGalleryEpisodeOptions() {
+ const projectName = document.getElementById("productionProject").value;
+ const episodeSelect = document.getElementById("productionEpisode");
+ const previous = episodeSelect.value;
+ episodeSelect.innerHTML = '<option value="">Pilih episode</option>';
+ getEpisodesForProject(projectName).forEach(ep => {
+  const option = document.createElement("option");
+  option.value = String(ep.id);
+  option.textContent = "Episode " + ep.number + " — " + ep.title;
+  episodeSelect.appendChild(option);
+ });
+ if ([...episodeSelect.options].some(option => option.value === previous)) episodeSelect.value = previous;
+}
+document.getElementById("productionProject").addEventListener("change", renderGalleryEpisodeOptions);
+function savePr
