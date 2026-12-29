@@ -2,145 +2,197 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KOMIKK — COMIC STUDIO</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOMIKK — COMIC STUDIO</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #10101a;
-      color: #f4f1ff;
-    }
-
-    header {
-      padding: 22px;
-      background: #191827;
-      border-bottom: 1px solid #35304d;
-    }
-
-    header h1 {
-      margin: 0;
-      letter-spacing: 2px;
-      color: #c3a5ff;
-    }
-
-    header p {
-      color: #aaa3bd;
-      margin-bottom: 0;
-    }
-
-    main {
-      max-width: 950px;
-      margin: auto;
-      padding: 22px;
-    }
-
-    .welcome {
-      padding: 25px;
-      background: linear-gradient(135deg, #30234e, #191827);
-      border-radius: 15px;
-      margin-bottom: 25px;
-    }
-
-    .welcome h2 {
-      margin-top: 0;
-    }
-
-    .section-title {
-      margin: 28px 0 15px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      padding: 20px;
-      background: #1c1b2b;
-      border: 1px solid #38334d;
-      border-radius: 12px;
-    }
-
-    .card h3 {
-      margin-top: 0;
-      color: #c3a5ff;
-    }
-
-    .card p {
-      color: #aaa3bd;
-      font-size: 14px;
-    }
-
-    footer {
-      padding: 25px;
-      text-align: center;
-      color: #817b91;
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10101a;color:#f4f1ff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;background:#191827;
+ border-bottom:1px solid #35304d;
+}
+header h1{margin:0;color:#c3a5ff;letter-spacing:2px}
+header p{margin:7px 0 0;color:#aaa3bd;font-size:12px}
+.layout{display:flex;min-height:calc(100vh - 85px)}
+nav{
+ width:220px;flex-shrink:0;padding:18px 12px;
+ background:#171625;border-right:1px solid #35304d;
+}
+nav button{
+ display:block;width:100%;text-align:left;
+ padding:13px;margin-bottom:7px;border:0;
+ border-radius:8px;background:transparent;
+ color:#c7c1d7;font-size:14px;cursor:pointer;
+}
+nav button:hover,nav button.active{
+ background:#30234e;color:#fff;
+}
+main{flex:1;padding:25px;min-width:0}
+.page{display:none}
+.page.active{display:block}
+h2{margin-top:0}
+.subtitle{color:#aaa3bd;line-height:1.6}
+.welcome{
+ padding:25px;border-radius:15px;margin-bottom:24px;
+ background:linear-gradient(135deg,#30234e,#191827);
+ border:1px solid #45365f;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:14px;
+}
+.card{
+ padding:20px;background:#1c1b2b;
+ border:1px solid #38334d;border-radius:12px;
+}
+.card h3{color:#c3a5ff;margin-top:0}
+.card p{color:#aaa3bd;font-size:14px;line-height:1.5}
+.card button,.action{
+ background:#7255c7;color:white;border:0;
+ border-radius:7px;padding:10px 15px;
+ cursor:pointer;
+}
+.info{
+ padding:18px;background:#1c1b2b;
+ border:1px solid #38334d;border-radius:10px;
+ color:#aaa3bd;line-height:1.6;
+}
+footer{text-align:center;padding:22px;color:#817b91}
+@media(max-width:650px){
+ .layout{display:block}
+ nav{
+  width:100%;display:flex;overflow-x:auto;
+  gap:6px;padding:10px;border-right:0;
+  border-bottom:1px solid #35304d;
+ }
+ nav button{
+  width:auto;white-space:nowrap;
+  margin:0;padding:11px;
+ }
+ main{padding:18px}
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <h1>KOMIKK</h1>
-    <p>COMIC STUDIO — AI COMIC PRODUCTION</p>
-  </header>
+<header>
+ <h1>KOMIKK</h1>
+ <p>COMIC STUDIO — AI COMIC PRODUCTION</p>
+</header>
 
-  <main>
+<div class="layout">
 
-    <section class="welcome">
-      <h2>Selamat Datang di Comic Studio</h2>
-      <p>
-        Pusat produksi komik digital.
-        Kelola proyek, referensi, episode,
-        dan prompt visual dalam satu tempat.
-      </p>
-    </section>
+<nav>
+ <button class="active" data-page="dashboard">⌂ Dashboard</button>
+ <button data-page="projects">▣ Projects</button>
+ <button data-page="references">◇ Reference Lock</button>
+ <button data-page="episodes">▤ Episodes</button>
+ <button data-page="prompts">✧ Prompt Studio</button>
+ <button data-page="gallery">▧ Production Gallery</button>
+</nav>
 
-    <h2 class="section-title">STUDIO WORKSPACE</h2>
+<main>
 
-    <section class="grid">
+<section class="page active" id="dashboard">
+ <div class="welcome">
+  <h2>Selamat Datang di Comic Studio</h2>
+  <p class="subtitle">Pusat produksi komik digital. Kelola proyek, referensi, episode, dan prompt visual dalam satu tempat.</p>
+ </div>
+ <h2>Studio Workspace</h2>
+ <div class="grid">
+  <div class="card"><h3>Projects</h3><p>Kelola semua proyek komik.</p></div>
+  <div class="card"><h3>Reference Lock</h3><p>Atur referensi visual resmi.</p></div>
+  <div class="card"><h3>Episodes</h3><p>Atur episode dan slide.</p></div>
+  <div class="card"><h3>Prompt Studio</h3><p>Persiapkan prompt gambar.</p></div>
+  <div class="card"><h3>Gallery</h3><p>Lihat hasil produksi.</p></div>
+ </div>
+</section>
 
-      <div class="card">
-        <h3>Projects</h3>
-        <p>Kelola proyek komik.</p>
-      </div>
+<section class="page" id="projects">
+ <h2>Projects</h2>
+ <p class="subtitle">Pusat pengelolaan judul komik.</p>
+ <div class="card">
+  <h3>REBORN — THE SUPREME GOD KING</h3>
+  <p>Proyek komik webtoon fantasi dan kultivasi.</p>
+  <button class="action" data-go="episodes">Buka Episodes</button>
+ </div>
+ <div class="info" style="margin-top:15px">
+  Pengelolaan proyek baru akan ditambahkan pada tahap berikutnya.
+ </div>
+</section>
 
-      <div class="card">
-        <h3>Reference Lock</h3>
-        <p>Kelola referensi visual.</p>
-      </div>
+<section class="page" id="references">
+ <h2>Reference Lock</h2>
+ <p class="subtitle">Pusat referensi visual resmi untuk menjaga konsistensi komik.</p>
+ <div class="info">
+  Belum ada referensi yang dimasukkan.<br>
+  Nantinya gambar karakter, kostum, senjata, lokasi, dan objek dapat dikelola di sini.
+ </div>
+</section>
 
-      <div class="card">
-        <h3>Episodes</h3>
-        <p>Kelola episode dan slide.</p>
-      </div>
+<section class="page" id="episodes">
+ <h2>Episodes</h2>
+ <p class="subtitle">Pengelolaan episode dan 24 slide setiap episode.</p>
+ <div class="card">
+  <h3>REBORN — THE SUPREME GOD KING</h3>
+  <p>Format produksi: 24 slide per episode.</p>
+  <p>Setiap slide berupa satu gambar utuh dengan jumlah panel fleksibel.</p>
+ </div>
+</section>
 
-      <div class="card">
-        <h3>Prompt Studio</h3>
-        <p>Persiapkan prompt gambar.</p>
-      </div>
+<section class="page" id="prompts">
+ <h2>Prompt Studio</h2>
+ <p class="subtitle">Ruang persiapan prompt untuk AI pembuat visual.</p>
+ <div class="info">
+  Prompt visual akan disusun oleh ChatGPT berdasarkan cerita dan referensi terkunci, kemudian digunakan di alat pembuat gambar.
+ </div>
+</section>
 
-      <div class="card">
-        <h3>Production Gallery</h3>
-        <p>Kelola hasil produksi gambar.</p>
-      </div>
+<section class="page" id="gallery">
+ <h2>Production Gallery</h2>
+ <p class="subtitle">Pusat pengelolaan hasil gambar komik.</p>
+ <div class="info">
+  Belum ada hasil produksi. Galeri dan penyimpanan gambar akan dibuat pada tahap berikutnya.
+ </div>
+</section>
 
-    </section>
+</main>
+</div>
 
-  </main>
+<footer>KOMIKK COMIC STUDIO © 2026</footer>
 
-  <footer>
-    KOMIKK COMIC STUDIO © 2026
-  </footer>
+<script>
+const navButtons = document.querySelectorAll("[data-page]");
+const pages = document.querySelectorAll(".page");
+
+function openPage(id){
+ pages.forEach(page=>{
+  page.classList.toggle("active",page.id===id);
+ });
+ navButtons.forEach(button=>{
+  button.classList.toggle("active",button.dataset.page===id);
+ });
+ window.scrollTo(0,0);
+}
+
+navButtons.forEach(button=>{
+ button.addEventListener("click",()=>{
+  openPage(button.dataset.page);
+ });
+});
+
+document.querySelectorAll("[data-go]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  openPage(button.dataset.go);
+ });
+});
+</script>
 
 </body>
 </html>
