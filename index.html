@@ -114,17 +114,27 @@ footer{text-align:center;padding:22px;color:#817b91}
  </div>
 </section>
 
+
 <section class="page" id="projects">
- <h2>Projects</h2>
- <p class="subtitle">Pusat pengelolaan judul komik.</p>
- <div class="card">
-  <h3>REBORN — THE SUPREME GOD KING</h3>
-  <p>Proyek komik webtoon fantasi dan kultivasi.</p>
-  <button class="action" data-go="episodes">Buka Episodes</button>
- </div>
- <div class="info" style="margin-top:15px">
-  Pengelolaan proyek baru akan ditambahkan pada tahap berikutnya.
- </div>
+  <h2>Projects Manager</h2>
+  <p class="subtitle">Kelola seluruh proyek komik KOMIKK.</p>
+
+  <div class="card">
+    <h3>Tambah Proyek Baru</h3>
+
+    <input id="projectName"
+      placeholder="Nama proyek..."
+      style="width:100%;padding:12px;margin-bottom:10px;border-radius:7px;border:1px solid #51466b;background:#10101a;color:white;">
+
+    <textarea id="projectDescription"
+      placeholder="Deskripsi proyek..."
+      style="width:100%;padding:12px;margin-bottom:10px;border-radius:7px;border:1px solid #51466b;background:#10101a;color:white;min-height:80px;"></textarea>
+
+    <button class="action" onclick="addProject()">+ Tambah Proyek</button>
+  </div>
+
+  <h3 style="margin-top:25px;">Daftar Proyek</h3>
+  <div id="projectList" class="grid"></div>
 </section>
 
 <section class="page" id="references">
@@ -192,6 +202,79 @@ document.querySelectorAll("[data-go]").forEach(button=>{
   openPage(button.dataset.go);
  });
 });
+
+const defaultProjects = [
+  {
+    name: "REBORN — THE SUPREME GOD KING",
+    description: "Komik webtoon fantasi dan kultivasi."
+  }
+];
+
+let projects = JSON.parse(
+  localStorage.getItem("komikk_projects") || "null"
+) || defaultProjects;
+
+function saveProjects() {
+  localStorage.setItem(
+    "komikk_projects",
+    JSON.stringify(projects)
+  );
+}
+
+function renderProjects() {
+  const list = document.getElementById("projectList");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  projects.forEach((project, index) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = project.name;
+
+    const description = document.createElement("p");
+    description.textContent = project.description;
+
+    const remove = document.createElement("button");
+    remove.className = "action";
+    remove.textContent = "Hapus";
+    remove.style.background = "#8b354e";
+
+    remove.onclick = () => {
+      if (confirm("Hapus proyek ini?")) {
+        projects.splice(index, 1);
+        saveProjects();
+        renderProjects();
+      }
+    };
+
+    card.append(title, description, remove);
+    list.appendChild(card);
+  });
+}
+
+function addProject() {
+  const name = document.getElementById("projectName").value.trim();
+  const description = document.getElementById("projectDescription").value.trim();
+
+  if (!name) {
+    alert("Masukkan nama proyek terlebih dahulu.");
+    return;
+  }
+
+  projects.push({ name, description });
+  saveProjects();
+
+  document.getElementById("projectName").value = "";
+  document.getElementById("projectDescription").value = "";
+
+  renderProjects();
+}
+
+renderProjects();
+
 </script>
 
 </body>
