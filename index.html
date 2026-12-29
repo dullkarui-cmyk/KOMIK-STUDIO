@@ -183,45 +183,36 @@ footer{text-align:center;padding:22px;color:#817b91}
 
 <section class="page" id="episodes">
   <h2>Episode Manager</h2>
-  <p class="subtitle">
-    Kelola episode komik dan produksi 24 slide.
-  </p>
+<p class="subtitle">
+  Kelola episode komik dan produksi 24 slide.
+</p>
 
-  <div class="card">
-    <h3>Buat Episode Baru</h3>
+<div class="card">
+  <h3>Buat Episode Baru</h3>
 
-    <label>Nama proyek</label>
-    <input id="episodeProject" placeholder="Contoh: REBORN">
+  <label>Nama proyek</label>
+  <input id="episodeProject" placeholder="Contoh: REBORN">
 
-    <br><br>
-    <label>Nomor episode</label>
-    <input id="episodeNumber" type="number" min="1" placeholder="1">
+  <br><br>
+  <label>Nomor episode</label>
+  <input id="episodeNumber" type="number" min="1">
 
-    <br><br>
-    <label>Judul episode</label>
-    <input id="episodeTitle" placeholder="Judul episode">
+  <br><br>
+  <label>Judul episode</label>
+  <input id="episodeTitle" placeholder="Judul episode">
 
-    <br><br>
-    <label>Ringkasan cerita</label>
-    <textarea id="episodeSummary" placeholder="Tuliskan ringkasan cerita..."></textarea>
+  <br><br>
+  <label>Ringkasan cerita</label>
+  <textarea id="episodeSummary"></textarea>
 
-    <br><br>
-    <button class="action" onclick="addEpisode()">
-      + Buat Episode
-    </button>
-  </div>
+  <br><br>
+  <button class="action" onclick="addEpisode()">
+    + Buat Episode
+  </button>
+</div>
 
-  <h3 style="margin-top:25px">Daftar Episode</h3>
-  <div id="episodeList" class="grid"></div>
-</section>
-
-<section class="page" id="prompts">
- <h2>Prompt Studio</h2>
- <p class="subtitle">Ruang persiapan prompt untuk AI pembuat visual.</p>
- <div class="info">
-  Prompt visual akan disusun oleh ChatGPT berdasarkan cerita dan referensi terkunci, kemudian digunakan di alat pembuat gambar.
- </div>
-</section>
+<h3 style="margin-top:25px">Daftar Episode</h3>
+<div id="episodeList" class="grid"></div>
 
 <section class="page" id="gallery">
  <h2>Production Gallery</h2>
