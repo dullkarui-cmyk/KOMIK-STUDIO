@@ -138,12 +138,47 @@ footer{text-align:center;padding:22px;color:#817b91}
 </section>
 
 <section class="page" id="references">
- <h2>Reference Lock</h2>
- <p class="subtitle">Pusat referensi visual resmi untuk menjaga konsistensi komik.</p>
- <div class="info">
-  Belum ada referensi yang dimasukkan.<br>
-  Nantinya gambar karakter, kostum, senjata, lokasi, dan objek dapat dikelola di sini.
- </div>
+
+<section class="page" id="references">
+  <h2>Reference Lock</h2>
+  <p class="subtitle">
+    Perpustakaan referensi resmi karakter, kostum,
+    senjata, lokasi, dan objek komik.
+  </p>
+
+  <div class="card">
+    <h3>Tambah Referensi</h3>
+
+    <label>Nama referensi</label>
+    <input id="refName" placeholder="Contoh: Xuan Tian Dewasa">
+
+    <br><br>
+    <label>Kategori</label>
+    <select id="refCategory">
+      <option value="Karakter">Karakter</option>
+      <option value="Kostum">Kostum</option>
+      <option value="Senjata">Senjata</option>
+      <option value="Lokasi">Lokasi</option>
+      <option value="Makhluk">Makhluk</option>
+      <option value="Objek">Objek</option>
+    </select>
+
+    <br><br>
+    <label>Catatan desain</label>
+    <textarea id="refNotes" placeholder="Ciri khas dan detail referensi..."></textarea>
+
+    <br><br>
+    <label>Gambar referensi</label>
+    <input id="refImage" type="file" accept="image/*">
+
+    <br><br>
+    <button class="action" onclick="addReference()">
+      + Simpan Referensi
+    </button>
+  </div>
+
+  <h3 style="margin-top:25px">Daftar Referensi</h3>
+  <div id="referenceList" class="grid"></div>
 </section>
 
 <section class="page" id="episodes">
@@ -274,6 +309,168 @@ function addProject() {
 }
 
 renderProjects();
+
+ 
+const refDBRequest = indexedDB.open("KOMIKK_Reference_DB", 1);
+
+let refDB;
+
+refDBRequest.onupgradeneeded = function(event) {
+  const db = event.target.result;
+  if (!db.objectStoreNames.contains("references")) {
+    db.createObjectStore("references", { keyPath: "id" });
+  }
+};
+
+refDBRequest.onsuccess = function(event) {
+  refDB = event.target.result;
+  renderReferences();
+};
+
+refDBRequest.onerror = function() {
+  alert("Penyimpanan referensi gagal dibuka.");
+};
+
+function addReference() {
+  const name = document.getElementById("refName").value.trim();
+  const category = document.getElementById("refCategory").value;
+  const notes = document.getElementById("refNotes").value.trim();
+  const file = document.getElementById("refImage").files[0];
+
+  if (!name || !file) {
+    alert("Isi nama dan pilih gambar referensi.");
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    alert("File harus berupa gambar.");
+    return;
+  }
+
+  const record = {
+    id: Date.now(),
+    name,
+    category,
+    notes,
+    image: file,
+    locked: false,
+    createdAt: new Date().toISOString()
+  };
+
+  const transaction = refDB.transaction("references", "readwrite");
+  transaction.objectStore("references").add(record);
+
+  transaction.oncomplete = function() {
+    document.getElementById("refName").value = "";
+    document.getElementById("refNotes").value = "";
+    document.getElementById("refImage").value = "";
+    renderReferences();
+    alert("Referensi berhasil disimpan.");
+  };
+
+  transaction.onerror = function() {
+    alert("Gagal menyimpan gambar. Coba gambar yang lebih kecil.");
+  };
+}
+
+function renderReferences() {
+  if (!refDB) return;
+
+  const list = document.getElementById("referenceList");
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  const transaction = refDB.transaction("references", "readonly");
+  const request = transaction.objectStore("references").getAll();
+
+  request.onsuccess = function() {
+    list.innerHTML = "";
+
+    request.result.forEach(ref => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const image = document.createElement("img");
+      image.src = URL.createObjectURL(ref.image);
+      image.style.width = "100%";
+      image.style.borderRadius = "8px";
+      image.style.objectFit = "contain";
+
+      const title = document.createElement("h3");
+      title.textContent = ref.name;
+
+      const category = document.createElement("p");
+      category.textContent = "Kategori: " + ref.category;
+
+      const notes = document.createElement("p");
+      notes.textContent = ref.notes || "Tidak ada catatan.";
+
+      const status = document.createElement("p");
+      status.textContent = ref.locked ? "🔒 LOCKED" : "Belum dikunci";
+
+      const lockButton = document.createElement("button");
+      lockButton.className = "action";
+      lockButton.textContent = ref.locked ? "Buka Lock" : "Lock Referensi";
+
+      lockButton.onclick = function() {
+        const message = ref.locked
+          ? "Yakin ingin membuka kunci referensi ini?"
+          : "Kunci referensi ini agar tidak bisa dihapus tanpa membuka lock?";
+
+        if (!confirm(message)) return;
+
+        updateReference(ref.id, { locked: !ref.locked });
+      };
+
+      card.append(image, title, category, notes, status, lockButton);
+
+      if (!ref.locked) {
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "action";
+        deleteButton.style.background = "#8b354e";
+        deleteButton.style.marginLeft = "7px";
+        deleteButton.textContent = "Hapus";
+
+        deleteButton.onclick = function() {
+          if (confirm("Hapus referensi ini?")) {
+            deleteReference(ref.id);
+          }
+        };
+
+        card.appendChild(deleteButton);
+      }
+
+      list.appendChild(card);
+    });
+
+    if (request.result.length === 0) {
+      list.textContent = "Belum ada referensi tersimpan.";
+    }
+  };
+}
+
+function updateReference(id, changes) {
+  const transaction = refDB.transaction("references", "readwrite");
+  const store = transaction.objectStore("references");
+  const request = store.get(id);
+
+  request.onsuccess = function() {
+    const ref = request.result;
+    if (!ref) return;
+
+    Object.assign(ref, changes);
+    store.put(ref);
+  };
+
+  transaction.oncomplete = renderReferences;
+}
+
+function deleteReference(id) {
+  const transaction = refDB.transaction("references", "readwrite");
+  transaction.objectStore("references").delete(id);
+  transaction.oncomplete = renderReferences;
+}
 
 </script>
 
