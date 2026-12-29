@@ -51,12 +51,12 @@ footer{text-align:center;padding:22px;color:#817b91}
 </header>
 <div class="layout">
 <nav aria-label="Navigasi studio">
- <button class="active" data-page="dashboard">⌂ Dashboard</button>
- <button data-page="projects">▣ Projects</button>
- <button data-page="references">◇ Reference Lock</button>
- <button data-page="episodes">▤ Episodes</button>
- <button data-page="prompts">✧ Prompt Studio</button>
- <button data-page="gallery">▧ Production Gallery</button>
+ <button type="button" class="active" data-page="dashboard" onclick="openPage('dashboard')">⌂ Dashboard</button>
+ <button type="button" data-page="projects" onclick="openPage('projects')">▣ Projects</button>
+ <button type="button" data-page="references" onclick="openPage('references')">◇ Reference Lock</button>
+ <button type="button" data-page="episodes" onclick="openPage('episodes')">▤ Episodes</button>
+ <button type="button" data-page="prompts" onclick="openPage('prompts')">✧ Prompt Studio</button>
+ <button type="button" data-page="gallery" onclick="openPage('gallery')">▧ Production Gallery</button>
 </nav>
 <main>
 <section class="page active" id="dashboard">
@@ -177,15 +177,15 @@ footer{text-align:center;padding:22px;color:#817b91}
 <footer>KOMIKK COMIC STUDIO © 2026</footer>
 
 <script>
-const navButtons = document.querySelectorAll("[data-page]");
-const pages = document.querySelectorAll(".page");
-
 function openPage(id) {
- pages.forEach(page => page.classList.toggle("active", page.id === id));
- navButtons.forEach(button => button.classList.toggle("active", button.dataset.page === id));
+ document.querySelectorAll("main .page").forEach(page => {
+  page.classList.toggle("active", page.id === id);
+ });
+ document.querySelectorAll("nav [data-page]").forEach(button => {
+  button.classList.toggle("active", button.dataset.page === id);
+ });
  window.scrollTo(0, 0);
 }
-navButtons.forEach(button => button.addEventListener("click", () => openPage(button.dataset.page)));
 
 const defaultProjects = [{name:"REBORN — THE SUPREME GOD KING",description:"Komik webtoon fantasi dan kultivasi."}];
 let projects;
@@ -373,7 +373,4 @@ function renderGalleryEpisodeOptions() {
   option.textContent = "Episode " + ep.number + " — " + ep.title;
   episodeSelect.appendChild(option);
  });
- if ([...episodeSelect.options].some(option => option.value === previous)) episodeSelect.value = previous;
-}
-document.getElementById("productionProject").addEventListener("change", renderGalleryEpisodeOptions);
-function savePr
+ if ([...episodeSelect.options].some(option => option.value === previous)) episodeSe
