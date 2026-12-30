@@ -18,7 +18,6 @@ label{display:block;font-size:13px;color:#d8cfea;margin:9px 0 5px}input,select,t
 .item{background:#120f1c;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}.item h4{margin:0 0 4px}.item p{margin:4px 0;color:var(--muted);font-size:13px}.pill{font-size:11px;border:1px solid #59417b;color:#d6baff;border-radius:30px;padding:3px 8px}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #4b3b61;border-radius:12px}
 .thumbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-top:12px}.thumb{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#100d18}.thumb img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.thumb .info{padding:8px;font-size:12px}.thumb .info strong{display:block;overflow-wrap:anywhere}.thumb .actions{display:flex;gap:5px;padding:0 8px 8px}.thumb .actions button{flex:1}
 .preview{white-space:pre-wrap;background:#0e0b15;border:1px solid var(--line);padding:14px;border-radius:12px;min-height:100px;overflow-wrap:anywhere}
-.reader-shell{max-width:760px;margin:0 auto}.reader-frame{background:#08070c;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:center}.reader-frame img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;margin:0 auto}.reader-empty{padding:45px 18px;text-align:center;color:var(--muted)}.reader-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.reader-progress{height:6px;background:#302741;border-radius:20px;overflow:hidden}.reader-progress span{display:block;height:100%;background:var(--purple);width:0;transition:width .2s}
 footer{text-align:center;color:#81758f;border-top:1px solid var(--line);padding:20px;font-size:12px}
 .note{font-size:12px;color:var(--muted);margin-top:8px}.hidden{display:none!important}
 @media(min-width:760px){.menu{justify-content:center}main{padding-top:30px}.heading{font-size:29px}}
@@ -34,8 +33,8 @@ footer{text-align:center;color:#81758f;border-top:1px solid var(--line);padding:
 <button type="button" data-page="prompts" onclick="openPage('prompts')">✧ Prompt Studio</button>
 <button type="button" data-page="workflow" onclick="openPage('workflow')">⚙ Production Workflow</button>
 <button type="button" data-page="assistant" onclick="openPage('assistant')">✦ AI Production Assistant</button>
+<button type="button" data-page="visual" onclick="openPage('visual')">▣ Visual Production</button>
 <button type="button" data-page="gallery" onclick="openPage('gallery')">▧ Production Gallery</button>
-<button type="button" data-page="reader" onclick="openPage('reader')">▣ Baca Komik</button>
 </nav>
 <main>
 <section id="dashboard" class="page active">
@@ -86,23 +85,24 @@ footer{text-align:center;color:#81758f;border-top:1px solid var(--line);padding:
 <section id="assistant" class="page">
 <h1 class="heading">AI Production Assistant</h1><p class="sub">Siapkan instruksi produksi yang membawa konteks proyek, episode, dan referensi terkunci ke ChatGPT. Assistant ini menyusun brief; bukan mesin AI yang berjalan sendiri.</p>
 <div class="card"><h3>Atur Tugas Produksi</h3>
-<div class="formgrid"><div><label>Proyek</label><select id="assistantProject" onchange="updateAssistantEpisodes()"></select></div><div><label>Episode / Bagian</label><select id="assistantEpisode"></select></div><div><label>Jenis pekerjaan</label><select id="assistantMode"><option value="package">Paket produksi lengkap 24 slide</option><option value="story">Rancang alur cerita episode</option><option value="slides">Susun naskah lengkap 24 slide</option><option value="prompts">Susun prompt gambar per slide</option><option value="continuity">Periksa kontinuitas cerita dan desain</option><option value="revision">Revisi materi yang sudah ada</option></select></div></div>
+<div class="formgrid"><div><label>Proyek</label><select id="assistantProject" onchange="updateAssistantEpisodes()"></select></div><div><label>Episode / Bagian</label><select id="assistantEpisode"></select></div><div><label>Jenis pekerjaan</label><select id="assistantMode"><option value="story">Rancang alur cerita episode</option><option value="slides">Susun naskah lengkap 24 slide</option><option value="prompts">Susun prompt gambar per slide</option><option value="continuity">Periksa kontinuitas cerita dan desain</option><option value="revision">Revisi materi yang sudah ada</option></select></div></div>
 <label>Materi atau arahan tambahan</label><textarea id="assistantNotes" style="min-height:125px" placeholder="Contoh: lanjutkan dari akhir bagian sebelumnya. Fokus pada Xuan Tian. Jangan mengubah desain karakter yang sudah dikunci. Sertakan dialog dan narasi dalam bahasa Indonesia."></textarea>
 <div class="row"><button onclick="buildAssistantBrief()">Susun Instruksi AI</button><button class="secondary" onclick="clearAssistant()">Bersihkan</button></div></div>
-<div class="card"><div class="row between"><h3>Instruksi Siap Dikirim</h3><div class="row"><button class="small secondary" onclick="saveAssistantDraft()">Simpan Draft</button><button class="small" onclick="copyAssistantBrief()">Salin Instruksi</button></div></div><div id="assistantOutput" class="preview">Pilih proyek dan episode, lalu susun instruksi AI.</div><p class="note">Cara pakai: salin instruksi ini, kirim ke ChatGPT dalam percakapan proyek komik, lalu kerjakan hasilnya. Gambar dibuat melalui generator gambar yang didukung dan dapat disimpan ke Production Gallery.</p></div>
+<div class="card"><div class="row between"><h3>Instruksi Siap Dikirim</h3><div class="row"><button class="small secondary" onclick="saveAssistantDraft()">Simpan Draft</button><button class="small" onclick="copyAssistantBrief()">Salin Instruksi</button><button class="small" onclick="sendAssistantToVisual()">Kirim ke Visual Production</button></div></div><div id="assistantOutput" class="preview">Pilih proyek dan episode, lalu susun instruksi AI.</div><p class="note">Cara pakai: salin instruksi ini, kirim ke ChatGPT dalam percakapan proyek komik, lalu kerjakan hasilnya. Gambar dibuat melalui generator gambar yang didukung dan dapat disimpan ke Production Gallery.</p></div>
 <div class="card"><h3>Draft Tersimpan</h3><div id="assistantDraftList"></div><p class="note">Draft disimpan di localStorage browser/perangkat ini. Data tidak otomatis tersinkron ke perangkat lain.</p></div>
+</section>
+
+<section id="visual" class="page">
+<h1 class="heading">Visual Production</h1>
+<p class="sub">Ruang kerja pelaksana instruksi visual dari AI Production Assistant. Tugas disimpan dan dikelola di sini sebelum hasil gambar dimasukkan ke Production Gallery.</p>
+<div class="card"><div class="row between"><h3>Antrean Produksi Visual</h3><span class="pill">DIKENDALIKAN AI PRODUCTION ASSISTANT</span></div><p class="muted">Visual Production tidak mengubah cerita, prompt, atau referensi terkunci. Setiap tugas berasal dari instruksi yang dikirim oleh AI Production Assistant.</p><div id="visualJobList"></div></div>
+<div class="card"><h3>Alur hasil visual</h3><ol><li>Pilih tugas dari antrean.</li><li>Siapkan hasil visual menggunakan alur produksi yang sesuai dan diizinkan.</li><li>Masukkan gambar melalui Production Gallery dengan proyek, episode, dan nomor slide yang benar.</li><li>Kembali ke antrean dan tandai tugas selesai setelah hasilnya tersimpan.</li></ol><p class="note">Koneksi otomatis ke penyedia gambar eksternal belum tersedia di versi ini. Visual Production saat ini mengelola instruksi dan status pekerjaan; tidak menjalankan generator gambar secara langsung.</p><div class="row"><button onclick="openPage('gallery')">Buka Production Gallery</button></div></div>
 </section>
 
 <section id="gallery" class="page">
 <h1 class="heading">Production Gallery</h1><p class="sub">Simpan, lihat, dan kelompokkan hasil gambar berdasarkan proyek, episode, dan nomor slide.</p>
 <div class="card"><h3>Tambah Hasil Produksi</h3><div class="formgrid"><div><label>Proyek</label><select id="galleryProject" onchange="updateGalleryEpisodes()"></select></div><div><label>Episode</label><select id="galleryEpisode"></select></div><div><label>Nomor slide (opsional)</label><input id="gallerySlide" type="number" min="1" max="24" placeholder="1"></div></div><label>Nama hasil (opsional)</label><input id="galleryTitle" placeholder="Contoh: Xuan Tian — Slide 1"><label>Pilih satu atau beberapa gambar</label><input id="galleryFiles" type="file" accept="image/*" multiple><div class="row"><button onclick="saveProductions()">+ Simpan ke Gallery</button></div><p class="note">Gambar disimpan di IndexedDB browser/perangkat ini, bukan di GitHub. Batas anjuran 15 MB per gambar. Simpan salinan asli di perangkat.</p></div>
 <div class="card"><div class="row between"><h3>Hasil Produksi</h3><select id="galleryFilter" style="max-width:190px" onchange="renderGallery()"><option value="">Semua proyek</option></select></div><div id="galleryList"></div></div>
-</section>
-
-<section id="reader" class="page">
-<h1 class="heading">Pembaca Komik</h1><p class="sub">Baca episode seperti webtoon. Gambar dari Production Gallery ditampilkan berurutan berdasarkan nomor slide.</p>
-<div class="card"><div class="formgrid"><div><label>Proyek</label><select id="readerProject" onchange="updateReaderEpisodes()"></select></div><div><label>Episode</label><select id="readerEpisode" onchange="openReaderEpisode()"></select></div></div><div class="note">Episode hanya dapat dibaca setelah gambar hasil produksi disimpan ke Gallery dan dikaitkan dengan proyek serta episode yang sesuai.</div></div>
-<div class="reader-shell"><div class="card"><div class="reader-meta"><strong id="readerEpisodeTitle">Pilih episode untuk mulai membaca</strong><span class="pill" id="readerCounter">0 / 0</span></div><div class="reader-progress"><span id="readerProgress"></span></div><div id="readerStage" class="reader-frame"><div class="reader-empty">Belum ada episode yang dipilih.</div></div><div class="reader-meta"><button class="secondary" id="readerPrev" onclick="readerPrev()" disabled>← Sebelumnya</button><span class="muted" id="readerSlideLabel">Slide —</span><button id="readerNext" onclick="readerNext()" disabled>Berikutnya →</button></div></div></div>
 </section>
 </main>
 <footer>KOMIKK COMIC STUDIO © 2026 · Data tersimpan di browser/perangkat ini</footer>
@@ -121,9 +121,9 @@ function openPage(id){
  document.querySelectorAll("main .page").forEach(p=>p.classList.toggle("active",p.id===id));
  document.querySelectorAll("nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
  if(id==="gallery") renderGallery();
- if(id==="reader") { updateReaderEpisodes(); openReaderEpisode(); }
  if(id==="references") renderReferences();
  if(id==="assistant") renderAssistantDrafts();
+ if(id==="visual") renderVisualJobs();
  window.scrollTo(0,0);
 }
 function saveLocal(){localStorage.setItem("komikk_projects",JSON.stringify(projects));localStorage.setItem("komikk_episodes",JSON.stringify(episodes));}
@@ -148,9 +148,9 @@ function renderProjects(){
 }
 function fillSelect(el,items,placeholder,labelFn){const old=$(el).value;$(el).innerHTML=`<option value="">${placeholder}</option>`+items.map(x=>`<option value="${x.id}">${esc(labelFn(x))}</option>`).join("");if(items.some(x=>x.id===old))$(el).value=old}
 function fillProjectSelects(){
- ["refProject","episodeProject","promptProject","galleryProject","workflowProject","readerProject"].forEach(id=>fillSelect(id,projects,"Pilih proyek",p=>p.name));
+ ["refProject","episodeProject","promptProject","galleryProject","workflowProject"].forEach(id=>fillSelect(id,projects,"Pilih proyek",p=>p.name));
  fillSelect("galleryFilter",projects,"Semua proyek",p=>p.name);
- updatePromptEpisodes();updateGalleryEpisodes();updateWorkflowEpisodes();updateReaderEpisodes();
+ updatePromptEpisodes();updateGalleryEpisodes();updateWorkflowEpisodes();
 }
 function resetEpisodeForm(){["episodeEditId","episodeNumber","episodeTitle","episodeSummary"].forEach(id=>$(id).value="");$("episodeFormTitle").textContent="Buat Episode Baru"}
 function saveEpisode(){
@@ -191,14 +191,14 @@ function updateAssistantEpisodes(){
   e=>`Bagian ${e.number} — ${e.title}`
  );
 }
-function assistantModeLabel(mode){return ({package:"Paket produksi lengkap 24 slide",story:"Rancang alur cerita episode",slides:"Susun naskah lengkap 24 slide",prompts:"Susun prompt gambar per slide",continuity:"Periksa kontinuitas cerita dan desain",revision:"Revisi materi yang sudah ada"})[mode]||"Produksi komik"}
+function assistantModeLabel(mode){return ({story:"Rancang alur cerita episode",slides:"Susun naskah lengkap 24 slide",prompts:"Susun prompt gambar per slide",continuity:"Periksa kontinuitas cerita dan desain",revision:"Revisi materi yang sudah ada"})[mode]||"Produksi komik"}
 function buildAssistantBrief(){
  const p=projects.find(x=>x.id===$("assistantProject").value),e=episodes.find(x=>x.id===$("assistantEpisode").value),mode=$("assistantMode").value,notes=$("assistantNotes").value.trim();
  if(!p||!e){alert("Pilih proyek dan episode terlebih dahulu.");return}
  const locked=references.filter(r=>r.projectId===p.id&&r.locked);
  const refs=locked.length?locked.map(r=>`- ${r.name} [${r.category}]: ${r.notes||"Pertahankan desain sesuai gambar referensi terkunci."}`).join("\n"):"Belum ada referensi terkunci yang tercatat. Jangan mengarang desain resmi; tandai bagian yang membutuhkan konfirmasi.";
- const task={package:"Buat SATU PAKET PRODUKSI LENGKAP dalam satu jawaban: (1) ringkasan arah episode, (2) naskah tepat 24 slide, (3) prompt visual lengkap untuk setiap slide. Setiap slide wajib memiliki heading SLIDE 1 sampai SLIDE 24 di luar prompt artwork. Jumlah panel fleksibel sesuai kebutuhan cerita, bukan dipaksa sama. Arahan visual ditulis dalam bahasa Inggris, tetapi semua dialog, narasi, efek suara, papan tulisan, dan teks yang terlihat di dalam komik wajib bahasa Indonesia. Jaga urutan dialog sesuai posisi karakter. Jangan menaruh judul proyek, judul episode, label adegan, atau nomor slide sebagai teks di dalam artwork. Pertahankan usia, wajah, rambut, pakaian, proporsi, kemampuan, lokasi, dan kronologi yang sudah ditetapkan. Sebelum menulis, periksa ringkasan episode dan referensi terkunci. Jika ada konflik data, jangan menebak; tandai sebagai catatan kontinuitas.",story:"Buat rancangan alur episode yang logis, menarik, dan terhubung dengan ringkasan sebelumnya. Susun konflik, perkembangan karakter, klimaks, dan akhir episode. Jangan langsung membuat prompt gambar sebelum alur disetujui.",slides:"Tulis tepat 24 slide. Setiap slide memiliki heading nomor slide terpisah, jumlah panel fleksibel, arahan visual terperinci, urutan dialog yang jelas, dan narasi bila diperlukan. Jangan mencetak judul proyek atau nomor slide sebagai teks di dalam gambar.",prompts:"Susun prompt visual lengkap untuk setiap slide yang diminta. Satu slide adalah satu gambar webtoon vertikal 9:16 dan boleh berisi beberapa panel. Arahan visual dalam bahasa Inggris; seluruh teks yang terlihat di komik harus bahasa Indonesia. Jangan menambahkan judul proyek atau nomor slide ke dalam artwork.",continuity:"Audit materi terhadap ringkasan episode dan referensi terkunci. Temukan konflik usia, desain, nama, kemampuan, lokasi, urutan kejadian, atau detail lain. Jangan mengubah aturan yang sudah dikunci; tampilkan masalah dan usulan perbaikan terlebih dahulu.",revision:"Revisi materi yang diberikan tanpa mengubah fakta, aturan dunia, desain terkunci, atau kejadian yang sudah disepakati. Jelaskan perubahan penting secara singkat dan berikan versi hasil revisi lengkap."}[mode];
- $("assistantOutput").textContent=`KOMIKK — AI PRODUCTION ASSISTANT\n\nPROYEK: ${p.name}\nGENRE: ${p.genre||"Belum ditentukan"}\nDESKRIPSI: ${p.description||"Tidak ada"}\nEPISODE: BAGIAN ${e.number} — ${e.title}\nRINGKASAN EPISODE: ${e.summary||"Belum ada ringkasan"}\n\nTUGAS: ${assistantModeLabel(mode)}\n${task}\n\nREFERENSI TERKUNCI — WAJIB DIPATUHI:\n${refs}\n\nATURAN KERJA:\n- Pertahankan kesinambungan dengan materi proyek yang sudah disepakati.\n- Jangan mengubah nama, desain, usia, kemampuan, atau aturan dunia yang telah dikunci.\n- Jika informasi penting tidak tersedia, tanyakan atau tandai; jangan mengarangnya sebagai fakta resmi.\n- Jaga fokus cerita sesuai arahan proyek.\n- Gunakan bahasa Indonesia untuk dialog, narasi, dan seluruh teks yang terlihat di komik.\n- Format visual webtoon vertikal 9:16, full-color 2D Chinese donghua, semi-realistic anime, detail premium.\n- Setiap bagian/episode KOMIKK terdiri tepat 24 slide kecuali pengguna secara eksplisit mengubah aturan proyek.\n- Jumlah panel per slide fleksibel mengikuti kebutuhan adegan.\n- Jangan menggandakan karakter yang sama dalam satu panel kecuali adegan memang membutuhkan pantulan, bayangan, atau kilas balik yang dijelaskan jelas.\n- Efek kekuatan harus terlihat jelas dan bercahaya sesuai tingkat kemampuan karakter; jangan menambahkan aura kultivasi pada adegan latihan dasar yang belum menghasilkan energi.\n- Jangan mengubah referensi terkunci tanpa persetujuan pengguna.\n\nARAHAN TAMBAHAN:\n${notes||"Tidak ada arahan tambahan."}`;
+ const task={story:"Buat rancangan alur episode yang logis, menarik, dan terhubung dengan ringkasan sebelumnya. Susun konflik, perkembangan karakter, klimaks, dan akhir episode. Jangan langsung membuat prompt gambar sebelum alur disetujui.",slides:"Tulis tepat 24 slide. Setiap slide memiliki heading nomor slide terpisah, jumlah panel fleksibel, arahan visual terperinci, urutan dialog yang jelas, dan narasi bila diperlukan. Jangan mencetak judul proyek atau nomor slide sebagai teks di dalam gambar.",prompts:"Susun prompt visual lengkap untuk setiap slide yang diminta. Satu slide adalah satu gambar webtoon vertikal 9:16 dan boleh berisi beberapa panel. Arahan visual dalam bahasa Inggris; seluruh teks yang terlihat di komik harus bahasa Indonesia. Jangan menambahkan judul proyek atau nomor slide ke dalam artwork.",continuity:"Audit materi terhadap ringkasan episode dan referensi terkunci. Temukan konflik usia, desain, nama, kemampuan, lokasi, urutan kejadian, atau detail lain. Jangan mengubah aturan yang sudah dikunci; tampilkan masalah dan usulan perbaikan terlebih dahulu.",revision:"Revisi materi yang diberikan tanpa mengubah fakta, aturan dunia, desain terkunci, atau kejadian yang sudah disepakati. Jelaskan perubahan penting secara singkat dan berikan versi hasil revisi lengkap."}[mode];
+ $("assistantOutput").textContent=`KOMIKK — AI PRODUCTION ASSISTANT\n\nPROYEK: ${p.name}\nGENRE: ${p.genre||"Belum ditentukan"}\nDESKRIPSI: ${p.description||"Tidak ada"}\nEPISODE: BAGIAN ${e.number} — ${e.title}\nRINGKASAN EPISODE: ${e.summary||"Belum ada ringkasan"}\n\nTUGAS: ${assistantModeLabel(mode)}\n${task}\n\nREFERENSI TERKUNCI — WAJIB DIPATUHI:\n${refs}\n\nATURAN KERJA:\n- Pertahankan kesinambungan dengan materi proyek yang sudah disepakati.\n- Jangan mengubah nama, desain, usia, kemampuan, atau aturan dunia yang telah dikunci.\n- Jika informasi penting tidak tersedia, tanyakan atau tandai; jangan mengarangnya sebagai fakta resmi.\n- Jaga fokus cerita sesuai arahan proyek.\n- Gunakan bahasa Indonesia untuk dialog, narasi, dan seluruh teks yang terlihat di komik.\n- Format visual webtoon vertikal 9:16, full-color 2D Chinese donghua, semi-realistic anime, detail premium.\n\nARAHAN TAMBAHAN:\n${notes||"Tidak ada arahan tambahan."}`;
 }
 function clearAssistant(){$("assistantNotes").value="";$("assistantOutput").textContent="Pilih proyek dan episode, lalu susun instruksi AI."}
 async function copyAssistantBrief(){const t=$("assistantOutput").textContent;if(!t||t.startsWith("Pilih proyek")){alert("Susun instruksi AI terlebih dahulu.");return}try{await navigator.clipboard.writeText(t);alert("Instruksi AI berhasil disalin.")}catch{const r=document.createRange();r.selectNodeContents($("assistantOutput"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);alert("Tekan Salin/Copy dari menu perangkat.")}}
@@ -206,41 +206,24 @@ function saveAssistantDraft(){const t=$("assistantOutput").textContent;if(!t||t.
 function renderAssistantDrafts(){const drafts=safeParse("komikk_ai_drafts");$("assistantDraftList").innerHTML=drafts.length?drafts.map(d=>`<div class="item"><div class="row between"><div><strong>${esc(d.title)}</strong><p>${new Date(d.created).toLocaleString("id-ID")}</p></div><div class="row"><button class="small secondary" onclick="loadAssistantDraft('${d.id}')">Buka</button><button class="small danger" onclick="deleteAssistantDraft('${d.id}')">Hapus</button></div></div></div>`).join(""):'<div class="empty">Belum ada draft tersimpan.</div>'}
 function loadAssistantDraft(id){const d=safeParse("komikk_ai_drafts").find(x=>x.id===id);if(!d)return;$("assistantOutput").textContent=d.text;window.scrollTo(0,0)}
 function deleteAssistantDraft(id){const drafts=safeParse("komikk_ai_drafts").filter(d=>d.id!==id);localStorage.setItem("komikk_ai_drafts",JSON.stringify(drafts));renderAssistantDrafts()}
-
-let readerItems=[];
-let readerIndex=0;
-let readerObjectUrls=[];
-function updateReaderEpisodes(){
- const pid=$("readerProject").value;
- fillSelect("readerEpisode",episodes.filter(e=>e.projectId===pid),"Pilih episode",e=>`Bagian ${e.number} — ${e.title}`);
+function visualJobs(){return safeParse("komikk_visual_jobs")}
+function sendAssistantToVisual(){
+ const prompt=$("assistantOutput").textContent;
+ if(!prompt||prompt.startsWith("Pilih proyek")){alert("Susun instruksi AI Production Assistant terlebih dahulu.");return}
+ const projectId=$("assistantProject").value,episodeId=$("assistantEpisode").value;
+ if(!projectId||!episodeId){alert("Pilih proyek dan episode terlebih dahulu.");return}
+ const jobs=visualJobs();
+ const job={id:uid(),projectId,episodeId,project:projectName(projectId),episode:episodeName(episodeId),prompt,status:"Menunggu hasil visual",created:Date.now()};
+ jobs.unshift(job);localStorage.setItem("komikk_visual_jobs",JSON.stringify(jobs.slice(0,100)));
+ renderVisualJobs();openPage("visual");alert("Instruksi berhasil dikirim ke antrean Visual Production.");
 }
-function openReaderEpisode(){
- readerObjectUrls.forEach(url=>URL.revokeObjectURL(url));readerObjectUrls=[];
- const episode=episodes.find(e=>e.id===$("readerEpisode").value);
- const project=episode&&projects.find(p=>p.id===episode.projectId);
- readerItems=episode?productions.filter(x=>x.projectId===episode.projectId&&x.episodeId===episode.id).slice().sort((a,b)=>{
-  const sa=Number(a.slide)||9999,sb=Number(b.slide)||9999;
-  return sa-sb||(a.created||0)-(b.created||0);
- }):[];
- readerIndex=0;
- $("readerEpisodeTitle").textContent=episode?`${project?.name||"Proyek"} — Bagian ${episode.number}: ${episode.title}`:"Pilih episode untuk mulai membaca";
- renderReader();
+function renderVisualJobs(){
+ const host=$("visualJobList");if(!host)return;const jobs=visualJobs();
+ host.innerHTML=jobs.length?jobs.map(j=>`<div class="item"><div class="row between"><div><strong>${esc(j.project||projectName(j.projectId))}</strong><p>${esc(j.episode||episodeName(j.episodeId))} · ${new Date(j.created).toLocaleString("id-ID")}</p></div><span class="pill">${esc(j.status)}</span></div><details><summary>Lihat instruksi produksi</summary><div class="preview" style="margin-top:9px">${esc(j.prompt)}</div></details><div class="row" style="margin-top:10px"><button class="small" onclick="prepareVisualJobUpload('${j.id}')">Masukkan hasil ke Gallery</button><button class="small secondary" onclick="completeVisualJob('${j.id}')">Tandai selesai</button><button class="small danger" onclick="deleteVisualJob('${j.id}')">Hapus tugas</button></div></div>`).join(""):'<div class="empty">Belum ada tugas visual. Susun instruksi di AI Production Assistant, lalu tekan “Kirim ke Visual Production”.</div>';
 }
-function renderReader(){
- const stage=$("readerStage"),total=readerItems.length;
- $("readerCounter").textContent=total?`${readerIndex+1} / ${total}`:"0 / 0";
- $("readerProgress").style.width=total?`${((readerIndex+1)/total)*100}%`:"0%";
- $("readerPrev").disabled=!total||readerIndex<=0;
- $("readerNext").disabled=!total||readerIndex>=total-1;
- if(!total){stage.innerHTML='<div class="reader-empty">Belum ada gambar untuk episode ini. Simpan hasil gambar melalui Production Gallery terlebih dahulu.</div>';$("readerSlideLabel").textContent="Slide —";return}
- const item=readerItems[readerIndex];
- const url=URL.createObjectURL(item.image);readerObjectUrls.push(url);
- const slide=item.slide?`Slide ${item.slide}`:`Gambar ${readerIndex+1}`;
- stage.innerHTML=`<img src="${url}" alt="${esc(item.title||slide)}"><div class="info" style="padding:10px;text-align:left"><strong>${esc(item.title||slide)}</strong><div class="muted">${slide}</div></div>`;
- $("readerSlideLabel").textContent=slide;
-}
-function readerPrev(){if(readerIndex>0){readerIndex--;renderReader()}}
-function readerNext(){if(readerIndex<readerItems.length-1){readerIndex++;renderReader()}}
+function prepareVisualJobUpload(id){const j=visualJobs().find(x=>x.id===id);if(!j)return;openPage("gallery");$("galleryProject").value=j.projectId;updateGalleryEpisodes();$("galleryEpisode").value=j.episodeId;const match=j.prompt.match(/SLIDE\s*:\s*(\d+)/i);if(match&&$("gallerySlide"))$("gallerySlide").value=match[1];$("galleryTitle").value=`${j.episode} — hasil visual`;alert("Proyek dan episode sudah dipilih. Tambahkan file gambar di Production Gallery.");}
+function completeVisualJob(id){const jobs=visualJobs();const j=jobs.find(x=>x.id===id);if(!j)return;j.status="Selesai";j.completed=Date.now();localStorage.setItem("komikk_visual_jobs",JSON.stringify(jobs));renderVisualJobs();}
+function deleteVisualJob(id){if(!confirm("Hapus tugas visual ini dari antrean?"))return;localStorage.setItem("komikk_visual_jobs",JSON.stringify(visualJobs().filter(x=>x.id!==id)));renderVisualJobs();}
 
 function buildPrompt(){
  const p=projects.find(x=>x.id===$("promptProject").value),e=episodes.find(x=>x.id===$("promptEpisode").value),slide=Number($("promptSlide").value)||1,details=$("promptDetails").value.trim();
@@ -299,40 +282,16 @@ Object.assign(window,{
  buildPrompt,clearPrompt,copyPrompt,updatePromptEpisodes,
  prepareWorkflowBrief,clearWorkflowBrief,copyWorkflowBrief,updateWorkflowEpisodes,
  buildAssistantBrief,clearAssistant,copyAssistantBrief,saveAssistantDraft,
+ sendAssistantToVisual,renderVisualJobs,prepareVisualJobUpload,completeVisualJob,deleteVisualJob,
  loadAssistantDraft,deleteAssistantDraft,updateAssistantEpisodes,updateGalleryEpisodes,
- renderGallery,renderReferences,updateReaderEpisodes,openReaderEpisode,readerPrev,readerNext
+ renderGallery,renderReferences
 });
-
-// Clear all old workspace history exactly once on this browser.
-// This removes project/episode/draft records and stored reference/gallery images.
-async function resetWorkspaceHistoryOnce(){
- const resetKey="komikk_workspace_reset_v1";
- if(localStorage.getItem(resetKey)==="done") return;
- localStorage.removeItem("komikk_projects");
- localStorage.removeItem("komikk_episodes");
- localStorage.removeItem("komikk_ai_drafts");
- projects=[];
- episodes=[];
- if(db){
-  await new Promise((resolve,reject)=>{
-   const tx=db.transaction(["references","productions"],"readwrite");
-   tx.objectStore("references").clear();
-   tx.objectStore("productions").clear();
-   tx.oncomplete=resolve;
-   tx.onerror=()=>reject(tx.error);
-   tx.onabort=()=>reject(tx.error);
-  });
- }
- references=[];
- productions=[];
- localStorage.setItem(resetKey,"done");
-}
 
 (async function init(){
  try{
   await openDB();
-  await resetWorkspaceHistoryOnce();
   await loadDBData();
+  renderVisualJobs();
  }catch(err){
   console.error(err);
   alert("Penyimpanan browser tidak dapat dibuka atau riwayat tidak dapat direset. Coba buka melalui Chrome.");
