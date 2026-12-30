@@ -245,8 +245,52 @@ function renderGallery(){
 function downloadProduction(id){const x=productions.find(p=>p.id===id);if(!x)return;const url=URL.createObjectURL(x.image),a=document.createElement("a");a.href=url;a.download=x.title||"komikk-production";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 async function deleteProduction(id){if(!confirm("Hapus hasil produksi ini?"))return;await dbDelete("productions",id);await loadDBData()}
 async function loadDBData(){references=await dbAll("references");productions=await dbAll("productions");renderReferences();renderGallery();updateStats()}
+// Expose every function used by inline HTML controls.
+Object.assign(window,{
+ openPage,saveProject,editProject,deleteProject,resetProjectForm,
+ saveEpisode,editEpisode,deleteEpisode,resetEpisodeForm,
+ saveReference,toggleReference,deleteReference,
+ saveProductions,deleteProduction,downloadProduction,
+ buildPrompt,clearPrompt,copyPrompt,updatePromptEpisodes,
+ prepareWorkflowBrief,clearWorkflowBrief,copyWorkflowBrief,updateWorkflowEpisodes,
+ buildAssistantBrief,clearAssistant,copyAssistantBrief,saveAssistantDraft,
+ loadAssistantDraft,deleteAssistantDraft,updateAssistantEpisodes,updateGalleryEpisodes,
+ renderGallery,renderReferences
+});
+
+// Clear workspace history once in this browser.
+async function resetWorkspaceHistoryOnce(){
+ const resetKey="komikk_workspace_reset_v1";
+ if(localStorage.getItem(resetKey)==="done") return;
+ localStorage.removeItem("komikk_projects");
+ localStorage.removeItem("komikk_episodes");
+ localStorage.removeItem("komikk_ai_drafts");
+ projects=[];
+ episodes=[];
+ if(db){
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(["references","productions"],"readwrite");
+   tx.objectStore("references").clear();
+   tx.objectStore("productions").clear();
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error);
+   tx.onabort=()=>reject(tx.error);
+  });
+ }
+ references=[];
+ productions=[];
+ localStorage.setItem(resetKey,"done");
+}
+
 (async function init(){
- try{await openDB();await loadDBData()}catch(err){console.error(err);alert("Penyimpanan gambar tidak dapat dibuka di browser ini. Coba buka melalui Chrome.");}
+ try{
+  await openDB();
+  await resetWorkspaceHistoryOnce();
+  await loadDBData();
+ }catch(err){
+  console.error(err);
+  alert("Penyimpanan browser tidak dapat dibuka atau riwayat tidak dapat direset. Coba buka melalui Chrome.");
+ }
  refreshAll();
  fillSelect("assistantProject",projects,"Pilih proyek",p=>p.name);
  renderAssistantDrafts();
