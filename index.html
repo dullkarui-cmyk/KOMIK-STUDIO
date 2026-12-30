@@ -18,6 +18,7 @@ label{display:block;font-size:13px;color:#d8cfea;margin:9px 0 5px}input,select,t
 .item{background:#120f1c;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px}.item h4{margin:0 0 4px}.item p{margin:4px 0;color:var(--muted);font-size:13px}.pill{font-size:11px;border:1px solid #59417b;color:#d6baff;border-radius:30px;padding:3px 8px}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #4b3b61;border-radius:12px}
 .thumbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px;margin-top:12px}.thumb{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#100d18}.thumb img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}.thumb .info{padding:8px;font-size:12px}.thumb .info strong{display:block;overflow-wrap:anywhere}.thumb .actions{display:flex;gap:5px;padding:0 8px 8px}.thumb .actions button{flex:1}
 .preview{white-space:pre-wrap;background:#0e0b15;border:1px solid var(--line);padding:14px;border-radius:12px;min-height:100px;overflow-wrap:anywhere}
+.reader-shell{max-width:760px;margin:0 auto}.reader-frame{background:#08070c;border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:center}.reader-frame img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;margin:0 auto}.reader-empty{padding:45px 18px;text-align:center;color:var(--muted)}.reader-meta{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.reader-progress{height:6px;background:#302741;border-radius:20px;overflow:hidden}.reader-progress span{display:block;height:100%;background:var(--purple);width:0;transition:width .2s}
 footer{text-align:center;color:#81758f;border-top:1px solid var(--line);padding:20px;font-size:12px}
 .note{font-size:12px;color:var(--muted);margin-top:8px}.hidden{display:none!important}
 @media(min-width:760px){.menu{justify-content:center}main{padding-top:30px}.heading{font-size:29px}}
@@ -34,6 +35,7 @@ footer{text-align:center;color:#81758f;border-top:1px solid var(--line);padding:
 <button type="button" data-page="workflow" onclick="openPage('workflow')">⚙ Production Workflow</button>
 <button type="button" data-page="assistant" onclick="openPage('assistant')">✦ AI Production Assistant</button>
 <button type="button" data-page="gallery" onclick="openPage('gallery')">▧ Production Gallery</button>
+<button type="button" data-page="reader" onclick="openPage('reader')">▣ Baca Komik</button>
 </nav>
 <main>
 <section id="dashboard" class="page active">
@@ -96,6 +98,12 @@ footer{text-align:center;color:#81758f;border-top:1px solid var(--line);padding:
 <div class="card"><h3>Tambah Hasil Produksi</h3><div class="formgrid"><div><label>Proyek</label><select id="galleryProject" onchange="updateGalleryEpisodes()"></select></div><div><label>Episode</label><select id="galleryEpisode"></select></div><div><label>Nomor slide (opsional)</label><input id="gallerySlide" type="number" min="1" max="24" placeholder="1"></div></div><label>Nama hasil (opsional)</label><input id="galleryTitle" placeholder="Contoh: Xuan Tian — Slide 1"><label>Pilih satu atau beberapa gambar</label><input id="galleryFiles" type="file" accept="image/*" multiple><div class="row"><button onclick="saveProductions()">+ Simpan ke Gallery</button></div><p class="note">Gambar disimpan di IndexedDB browser/perangkat ini, bukan di GitHub. Batas anjuran 15 MB per gambar. Simpan salinan asli di perangkat.</p></div>
 <div class="card"><div class="row between"><h3>Hasil Produksi</h3><select id="galleryFilter" style="max-width:190px" onchange="renderGallery()"><option value="">Semua proyek</option></select></div><div id="galleryList"></div></div>
 </section>
+
+<section id="reader" class="page">
+<h1 class="heading">Pembaca Komik</h1><p class="sub">Baca episode seperti webtoon. Gambar dari Production Gallery ditampilkan berurutan berdasarkan nomor slide.</p>
+<div class="card"><div class="formgrid"><div><label>Proyek</label><select id="readerProject" onchange="updateReaderEpisodes()"></select></div><div><label>Episode</label><select id="readerEpisode" onchange="openReaderEpisode()"></select></div></div><div class="note">Episode hanya dapat dibaca setelah gambar hasil produksi disimpan ke Gallery dan dikaitkan dengan proyek serta episode yang sesuai.</div></div>
+<div class="reader-shell"><div class="card"><div class="reader-meta"><strong id="readerEpisodeTitle">Pilih episode untuk mulai membaca</strong><span class="pill" id="readerCounter">0 / 0</span></div><div class="reader-progress"><span id="readerProgress"></span></div><div id="readerStage" class="reader-frame"><div class="reader-empty">Belum ada episode yang dipilih.</div></div><div class="reader-meta"><button class="secondary" id="readerPrev" onclick="readerPrev()" disabled>← Sebelumnya</button><span class="muted" id="readerSlideLabel">Slide —</span><button id="readerNext" onclick="readerNext()" disabled>Berikutnya →</button></div></div></div>
+</section>
 </main>
 <footer>KOMIKK COMIC STUDIO © 2026 · Data tersimpan di browser/perangkat ini</footer>
 
@@ -113,6 +121,7 @@ function openPage(id){
  document.querySelectorAll("main .page").forEach(p=>p.classList.toggle("active",p.id===id));
  document.querySelectorAll("nav [data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
  if(id==="gallery") renderGallery();
+ if(id==="reader") { updateReaderEpisodes(); openReaderEpisode(); }
  if(id==="references") renderReferences();
  if(id==="assistant") renderAssistantDrafts();
  window.scrollTo(0,0);
@@ -139,9 +148,9 @@ function renderProjects(){
 }
 function fillSelect(el,items,placeholder,labelFn){const old=$(el).value;$(el).innerHTML=`<option value="">${placeholder}</option>`+items.map(x=>`<option value="${x.id}">${esc(labelFn(x))}</option>`).join("");if(items.some(x=>x.id===old))$(el).value=old}
 function fillProjectSelects(){
- ["refProject","episodeProject","promptProject","galleryProject","workflowProject"].forEach(id=>fillSelect(id,projects,"Pilih proyek",p=>p.name));
+ ["refProject","episodeProject","promptProject","galleryProject","workflowProject","readerProject"].forEach(id=>fillSelect(id,projects,"Pilih proyek",p=>p.name));
  fillSelect("galleryFilter",projects,"Semua proyek",p=>p.name);
- updatePromptEpisodes();updateGalleryEpisodes();updateWorkflowEpisodes();
+ updatePromptEpisodes();updateGalleryEpisodes();updateWorkflowEpisodes();updateReaderEpisodes();
 }
 function resetEpisodeForm(){["episodeEditId","episodeNumber","episodeTitle","episodeSummary"].forEach(id=>$(id).value="");$("episodeFormTitle").textContent="Buat Episode Baru"}
 function saveEpisode(){
@@ -198,6 +207,41 @@ function renderAssistantDrafts(){const drafts=safeParse("komikk_ai_drafts");$("a
 function loadAssistantDraft(id){const d=safeParse("komikk_ai_drafts").find(x=>x.id===id);if(!d)return;$("assistantOutput").textContent=d.text;window.scrollTo(0,0)}
 function deleteAssistantDraft(id){const drafts=safeParse("komikk_ai_drafts").filter(d=>d.id!==id);localStorage.setItem("komikk_ai_drafts",JSON.stringify(drafts));renderAssistantDrafts()}
 
+let readerItems=[];
+let readerIndex=0;
+let readerObjectUrls=[];
+function updateReaderEpisodes(){
+ const pid=$("readerProject").value;
+ fillSelect("readerEpisode",episodes.filter(e=>e.projectId===pid),"Pilih episode",e=>`Bagian ${e.number} — ${e.title}`);
+}
+function openReaderEpisode(){
+ readerObjectUrls.forEach(url=>URL.revokeObjectURL(url));readerObjectUrls=[];
+ const episode=episodes.find(e=>e.id===$("readerEpisode").value);
+ const project=episode&&projects.find(p=>p.id===episode.projectId);
+ readerItems=episode?productions.filter(x=>x.projectId===episode.projectId&&x.episodeId===episode.id).slice().sort((a,b)=>{
+  const sa=Number(a.slide)||9999,sb=Number(b.slide)||9999;
+  return sa-sb||(a.created||0)-(b.created||0);
+ }):[];
+ readerIndex=0;
+ $("readerEpisodeTitle").textContent=episode?`${project?.name||"Proyek"} — Bagian ${episode.number}: ${episode.title}`:"Pilih episode untuk mulai membaca";
+ renderReader();
+}
+function renderReader(){
+ const stage=$("readerStage"),total=readerItems.length;
+ $("readerCounter").textContent=total?`${readerIndex+1} / ${total}`:"0 / 0";
+ $("readerProgress").style.width=total?`${((readerIndex+1)/total)*100}%`:"0%";
+ $("readerPrev").disabled=!total||readerIndex<=0;
+ $("readerNext").disabled=!total||readerIndex>=total-1;
+ if(!total){stage.innerHTML='<div class="reader-empty">Belum ada gambar untuk episode ini. Simpan hasil gambar melalui Production Gallery terlebih dahulu.</div>';$("readerSlideLabel").textContent="Slide —";return}
+ const item=readerItems[readerIndex];
+ const url=URL.createObjectURL(item.image);readerObjectUrls.push(url);
+ const slide=item.slide?`Slide ${item.slide}`:`Gambar ${readerIndex+1}`;
+ stage.innerHTML=`<img src="${url}" alt="${esc(item.title||slide)}"><div class="info" style="padding:10px;text-align:left"><strong>${esc(item.title||slide)}</strong><div class="muted">${slide}</div></div>`;
+ $("readerSlideLabel").textContent=slide;
+}
+function readerPrev(){if(readerIndex>0){readerIndex--;renderReader()}}
+function readerNext(){if(readerIndex<readerItems.length-1){readerIndex++;renderReader()}}
+
 function buildPrompt(){
  const p=projects.find(x=>x.id===$("promptProject").value),e=episodes.find(x=>x.id===$("promptEpisode").value),slide=Number($("promptSlide").value)||1,details=$("promptDetails").value.trim();
  if(!p||!e||!details){alert("Pilih proyek dan episode, lalu isi arahan adegan.");return}
@@ -246,6 +290,7 @@ function downloadProduction(id){const x=productions.find(p=>p.id===id);if(!x)ret
 async function deleteProduction(id){if(!confirm("Hapus hasil produksi ini?"))return;await dbDelete("productions",id);await loadDBData()}
 async function loadDBData(){references=await dbAll("references");productions=await dbAll("productions");renderReferences();renderGallery();updateStats()}
 // Expose every function used by inline HTML controls.
+// This keeps buttons working consistently on GitHub Pages and mobile browsers.
 Object.assign(window,{
  openPage,saveProject,editProject,deleteProject,resetProjectForm,
  saveEpisode,editEpisode,deleteEpisode,resetEpisodeForm,
@@ -255,10 +300,11 @@ Object.assign(window,{
  prepareWorkflowBrief,clearWorkflowBrief,copyWorkflowBrief,updateWorkflowEpisodes,
  buildAssistantBrief,clearAssistant,copyAssistantBrief,saveAssistantDraft,
  loadAssistantDraft,deleteAssistantDraft,updateAssistantEpisodes,updateGalleryEpisodes,
- renderGallery,renderReferences
+ renderGallery,renderReferences,updateReaderEpisodes,openReaderEpisode,readerPrev,readerNext
 });
 
-// Clear workspace history once in this browser.
+// Clear all old workspace history exactly once on this browser.
+// This removes project/episode/draft records and stored reference/gallery images.
 async function resetWorkspaceHistoryOnce(){
  const resetKey="komikk_workspace_reset_v1";
  if(localStorage.getItem(resetKey)==="done") return;
