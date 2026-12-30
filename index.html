@@ -170,8 +170,18 @@ function prepareWorkflowBrief(){
 }
 function clearWorkflowBrief(){$("workflowCommand").value="";$("workflowOutput").textContent="Pilih proyek dan episode, lalu tekan “Siapkan Brief Produksi”."}
 async function copyWorkflowBrief(){const t=$("workflowOutput").textContent;if(!t||t.startsWith("Pilih proyek")){alert("Siapkan brief terlebih dahulu.");return}try{await navigator.clipboard.writeText(t);alert("Brief produksi berhasil disalin.")}catch{const r=document.createRange();r.selectNodeContents($("workflowOutput"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);alert("Tekan Salin/Copy dari menu perangkat.")}}
-
-function updateAssistantEpisodes(){const pid=$("assistantProject").value;fillSelect("assistantEpisode",episodes.filter(e=>e.projectId===pid),"Pilih episode",e=>`Bagian ${e.number} — ${e.title}`)}
+function updateAssistantEpisodes(){
+ const pid=String($("assistantProject").value||"");
+ const latestEpisodes=safeParse("komikk_episodes");
+ episodes=latestEpisodes;
+ const matched=episodes.filter(e=>String(e.projectId||"")===pid);
+ fillSelect(
+  "assistantEpisode",
+  matched,
+  "Pilih episode",
+  e=>`Bagian ${e.number} — ${e.title}`
+ );
+}
 function assistantModeLabel(mode){return ({story:"Rancang alur cerita episode",slides:"Susun naskah lengkap 24 slide",prompts:"Susun prompt gambar per slide",continuity:"Periksa kontinuitas cerita dan desain",revision:"Revisi materi yang sudah ada"})[mode]||"Produksi komik"}
 function buildAssistantBrief(){
  const p=projects.find(x=>x.id===$("assistantProject").value),e=episodes.find(x=>x.id===$("assistantEpisode").value),mode=$("assistantMode").value,notes=$("assistantNotes").value.trim();
