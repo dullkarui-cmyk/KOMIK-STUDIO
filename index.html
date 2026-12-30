@@ -31,6 +31,7 @@ footer{text-align:center;color:#81758f;border-top:1px solid var(--line);padding:
 <button type="button" data-page="references" onclick="openPage('references')">◇ Reference Lock</button>
 <button type="button" data-page="episodes" onclick="openPage('episodes')">▤ Episodes</button>
 <button type="button" data-page="prompts" onclick="openPage('prompts')">✧ Prompt Studio</button>
+<button type="button" data-page="workflow" onclick="openPage('workflow')">⚙ Production Workflow</button>
 <button type="button" data-page="gallery" onclick="openPage('gallery')">▧ Production Gallery</button>
 </nav>
 <main>
@@ -67,6 +68,16 @@ footer{text-align:center;color:#81758f;border-top:1px solid var(--line);padding:
 <h1 class="heading">Prompt Studio</h1><p class="sub">Susun prompt gambar dengan konteks proyek, episode, dan nomor slide.</p>
 <div class="card"><div class="formgrid"><div><label>Proyek</label><select id="promptProject" onchange="updatePromptEpisodes()"></select></div><div><label>Episode</label><select id="promptEpisode"></select></div><div><label>Nomor slide</label><input id="promptSlide" type="number" min="1" max="24" value="1"></div></div><label>Arahan adegan dan detail visual</label><textarea id="promptDetails" style="min-height:140px" placeholder="Tuliskan adegan, karakter, latar, sudut kamera, pencahayaan, efek, dan dialog..."></textarea><div class="row"><button onclick="buildPrompt()">Susun Prompt</button><button class="secondary" onclick="clearPrompt()">Bersihkan</button></div></div>
 <div class="card"><div class="row between"><h3>Prompt Siap Digunakan</h3><button class="small" onclick="copyPrompt()">Salin Prompt</button></div><div id="promptOutput" class="preview">Prompt yang disusun akan muncul di sini.</div><p class="note">Studio menyiapkan prompt untuk disalin ke generator gambar yang didukung. Pengiriman otomatis ke layanan generator belum terhubung.</p></div>
+</section>
+
+<section id="workflow" class="page">
+<h1 class="heading">Production Workflow</h1><p class="sub">Siapkan satu brief produksi lengkap untuk diserahkan ke ChatGPT. Fitur ini tidak mengirim prompt atau membuat gambar secara otomatis.</p>
+<div class="card"><h3>Perintah Produksi</h3>
+<div class="formgrid"><div><label>Proyek</label><select id="workflowProject" onchange="updateWorkflowEpisodes()"></select></div><div><label>Episode / Bagian</label><select id="workflowEpisode"></select></div><div><label>Jumlah slide</label><input id="workflowSlides" type="number" min="1" max="24" value="24"></div></div>
+<label>Perintah tambahan (opsional)</label><textarea id="workflowCommand" placeholder="Contoh: lanjutkan cerita dari bagian sebelumnya, fokus pada Xuan Tian, pertahankan seluruh desain referensi terkunci..."></textarea>
+<div class="row"><button onclick="prepareWorkflowBrief()">Siapkan Brief Produksi</button><button class="secondary" onclick="clearWorkflowBrief()">Bersihkan</button></div>
+</div>
+<div class="card"><div class="row between"><h3>Brief Siap Dikirim ke ChatGPT</h3><button class="small" onclick="copyWorkflowBrief()">Salin Brief</button></div><div id="workflowOutput" class="preview">Pilih proyek dan episode, lalu tekan “Siapkan Brief Produksi”.</div><p class="note">Setelah disalin, kirim brief ini ke ChatGPT untuk menyusun cerita dan prompt. Hasil gambar tetap dibuat melalui generator gambar yang didukung, lalu diunggah ke Production Gallery.</p></div>
 </section>
 
 <section id="gallery" class="page">
@@ -116,9 +127,9 @@ function renderProjects(){
 }
 function fillSelect(el,items,placeholder,labelFn){const old=$(el).value;$(el).innerHTML=`<option value="">${placeholder}</option>`+items.map(x=>`<option value="${x.id}">${esc(labelFn(x))}</option>`).join("");if(items.some(x=>x.id===old))$(el).value=old}
 function fillProjectSelects(){
- ["refProject","episodeProject","promptProject","galleryProject"].forEach(id=>fillSelect(id,projects,"Pilih proyek",p=>p.name));
+ ["refProject","episodeProject","promptProject","galleryProject","workflowProject"].forEach(id=>fillSelect(id,projects,"Pilih proyek",p=>p.name));
  fillSelect("galleryFilter",projects,"Semua proyek",p=>p.name);
- updatePromptEpisodes();updateGalleryEpisodes();
+ updatePromptEpisodes();updateGalleryEpisodes();updateWorkflowEpisodes();
 }
 function resetEpisodeForm(){["episodeEditId","episodeNumber","episodeTitle","episodeSummary"].forEach(id=>$(id).value="");$("episodeFormTitle").textContent="Buat Episode Baru"}
 function saveEpisode(){
@@ -136,6 +147,18 @@ function renderEpisodes(){
 }
 function updatePromptEpisodes(){const pid=$("promptProject").value;fillSelect("promptEpisode",episodes.filter(e=>e.projectId===pid),"Pilih episode",e=>`Bagian ${e.number} — ${e.title}`)}
 function updateGalleryEpisodes(){const pid=$("galleryProject").value;fillSelect("galleryEpisode",episodes.filter(e=>e.projectId===pid),"Pilih episode",e=>`Bagian ${e.number} — ${e.title}`)}
+function updateWorkflowEpisodes(){const pid=$("workflowProject").value;fillSelect("workflowEpisode",episodes.filter(e=>e.projectId===pid),"Pilih episode",e=>`Bagian ${e.number} — ${e.title}`)}
+function prepareWorkflowBrief(){
+ const p=projects.find(x=>x.id===$("workflowProject").value),e=episodes.find(x=>x.id===$("workflowEpisode").value),count=Number($("workflowSlides").value)||24,extra=$("workflowCommand").value.trim();
+ if(!p||!e){alert("Pilih proyek dan episode terlebih dahulu.");return}
+ if(count<1||count>24){alert("Jumlah slide harus 1 sampai 24.");return}
+ const locked=references.filter(r=>r.projectId===p.id&&r.locked);
+ const refs=locked.length?locked.map(r=>`- ${r.name} [${r.category}]: ${r.notes||"Ikuti desain gambar referensi yang tersimpan."}`).join("\n"):"Belum ada referensi terkunci untuk proyek ini. Periksa Reference Lock sebelum produksi jika diperlukan.";
+ $("workflowOutput").textContent=`PERINTAH PRODUKSI KOMIK — KOMIKK STUDIO\n\nPROYEK: ${p.name}\nGENRE: ${p.genre||"Belum ditentukan"}\nDESKRIPSI PROYEK: ${p.description||"Tidak ada"}\nEPISODE: BAGIAN ${e.number} — ${e.title}\nRINGKASAN EPISODE: ${e.summary||"Belum ada ringkasan"}\nTARGET: ${count} slide, format webtoon vertikal 9:16.\n\nREFERENSI TERKUNCI — WAJIB DIPERTAHANKAN:\n${refs}\n\nINSTRUKSI UNTUK CHATGPT:\nSusun produksi episode ini secara runtut. Buat tepat ${count} slide. Untuk setiap slide, berikan arahan visual terperinci, komposisi panel, sudut kamera, ekspresi, latar, pencahayaan, efek, serta dialog/narasi berbahasa Indonesia. Jaga kontinuitas cerita dan desain karakter/objek berdasarkan referensi terkunci. Jangan mencetak judul proyek atau nomor slide sebagai teks di dalam gambar. Pisahkan nomor slide sebagai heading dan isi prompt setiap slide secara lengkap agar siap digunakan pada generator gambar. Jangan mengarang detail referensi yang tidak tersedia; tandai bila perlu konfirmasi.\n\nARAHAN TAMBAHAN DARI KING:\n${extra||"Tidak ada arahan tambahan."}`;
+}
+function clearWorkflowBrief(){$("workflowCommand").value="";$("workflowOutput").textContent="Pilih proyek dan episode, lalu tekan “Siapkan Brief Produksi”."}
+async function copyWorkflowBrief(){const t=$("workflowOutput").textContent;if(!t||t.startsWith("Pilih proyek")){alert("Siapkan brief terlebih dahulu.");return}try{await navigator.clipboard.writeText(t);alert("Brief produksi berhasil disalin.")}catch{const r=document.createRange();r.selectNodeContents($("workflowOutput"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);alert("Tekan Salin/Copy dari menu perangkat.")}}
+
 function buildPrompt(){
  const p=projects.find(x=>x.id===$("promptProject").value),e=episodes.find(x=>x.id===$("promptEpisode").value),slide=Number($("promptSlide").value)||1,details=$("promptDetails").value.trim();
  if(!p||!e||!details){alert("Pilih proyek dan episode, lalu isi arahan adegan.");return}
