@@ -51,6 +51,146 @@ body{
 
 <div id="game"></div>
 
+<div id="resource-panel">
+  <div>🪙 Emas: <span id="gold">500</span></div>
+  <div>🌾 Makanan: <span id="food">800</span></div>
+  <div>🪵 Kayu: <span id="wood">400</span></div>
+  <div>🪨 Batu: <span id="stone">300</span></div>
+</div>
+
+<div id="build-menu">
+  <div class="build-title">PEMBANGUNAN</div>
+  <button onclick="selectBuilding('house')">
+    Rumah — 100 Kayu
+  </button>
+  <button onclick="selectBuilding('farm')">
+    Ladang — 100 Kayu
+  </button>
+  <button onclick="selectBuilding('barracks')">
+    Barak — 150 Kayu, 100 Batu
+  </button>
+  <div id="build-status">Pilih bangunan</div>
+</div>
+
+<div id="army-menu">
+  <div class="army-title">MILITER KERAJAAN</div>
+
+  <button onclick="recruitSoldier()">
+    Rekrut Prajurit
+  </button>
+
+  <div id="army-count">Pasukan: 0</div>
+ 
+<div class="formation-title">FORMASI PASUKAN</div>
+
+<button onclick="setFormation('line')">
+  Barisan
+</button>
+
+<button onclick="setFormation('square')">
+  Kotak
+</button>
+
+<button onclick="setFormation('wedge')">
+  Segitiga
+</button>
+ 
+  <div id="army-status">Siap merekrut</div>
+</div>
+
+<style>
+#army-menu {
+  position: fixed;
+  right: 10px;
+  bottom: 12px;
+  z-index: 1000;
+  width: 145px;
+  padding: 9px;
+  background: #302b29;
+  border: 2px solid #b99a55;
+  border-radius: 9px;
+  color: white;
+  font: 12px Arial;
+}
+#army-menu .army-title {
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+#army-menu button {
+  width: 100%;
+  padding: 9px 4px;
+  background: #79503a;
+  color: white;
+  border: 1px solid #c5a45e;
+  border-radius: 5px;
+}
+#army-count, #army-status {
+  margin-top: 7px;
+  text-align: center;
+}
+</style>
+
+<style>
+#build-menu {
+  position: fixed;
+  left: 10px;
+  bottom: 12px;
+  z-index: 1000;
+  width: 155px;
+  padding: 9px;
+  background: #26382b;
+  border: 2px solid #b99a55;
+  border-radius: 9px;
+  color: white;
+  font: 12px Arial;
+}
+#build-menu .build-title {
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 7px;
+}
+#build-menu button {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  padding: 8px 4px;
+  background: #526b42;
+  border: 1px solid #b99a55;
+  border-radius: 5px;
+  color: white;
+  font-size: 11px;
+}
+#build-status {
+  margin-top: 7px;
+  text-align: center;
+  color: #f4d98c;
+}
+</style>
+
+#resource-panel {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 94%;
+  color: white;
+  font: bold 13px Arial;
+  pointer-events: none;
+}
+#resource-panel div {
+  background: #26382b;
+  border: 1px solid #b99a55;
+  border-radius: 7px;
+  padding: 8px;
+}
+</style>
+
 <div class="hint">Geser layar untuk menjelajahi dunia</div>
 
 <div class="controls">
@@ -174,7 +314,112 @@ function createWorld(){
   columns*tile/2,rows*tile/2
  );
 
- 
+// ===== KERAJAAN MUSUH =====
+
+const enemyKingdom = scene.add.container(3000, 1900);
+
+// Tanah benteng
+enemyKingdom.add(
+  scene.add.ellipse(0, 55, 250, 150, 0x69533c)
+);
+
+// Dinding benteng
+enemyKingdom.add(
+  scene.add.rectangle(0, 0, 190, 100, 0x777777)
+);
+
+// Menara kiri dan kanan
+enemyKingdom.add(
+  scene.add.rectangle(-85, -25, 45, 95, 0x969696)
+);
+
+enemyKingdom.add(
+  scene.add.rectangle(85, -25, 45, 95, 0x969696)
+);
+
+// Atap merah
+enemyKingdom.add(
+  scene.add.triangle(
+    -85, -85, -110, -35, -60, -35, -85, -85,
+    0x9e3434
+  )
+);
+
+enemyKingdom.add(
+  scene.add.triangle(
+    85, -85, 60, -35, 110, -35, 85, -85,
+    0x9e3434
+  )
+);
+
+// Gerbang
+enemyKingdom.add(
+  scene.add.rectangle(0, 30, 45, 55, 0x38251c)
+);
+
+enemyKingdom.setDepth(1900);
+
+// Nama kerajaan musuh
+const enemyLabel = scene.add.text(
+  3000, 1820,
+  "KERAJAAN MUSUH",
+  {
+    fontSize: "20px",
+    color: "#ffffff",
+    backgroundColor: "#792d2d",
+    padding: { x: 9, y: 5 }
+  }
+).setOrigin(0.5);
+
+enemyLabel.setDepth(2500);
+
+// ===== PASUKAN PENJAGA MUSUH =====
+
+let enemySoldiers = [];
+
+for (let i = 0; i < 5; i++) {
+  const x = 3000 + (i % 3) * 65 - 65;
+  const y = 1950 + Math.floor(i / 3) * 55;
+
+  const enemy = scene.add.container(x, y);
+
+  enemy.add([
+    scene.add.ellipse(0, 13, 23, 8, 0x302020, 0.4),
+    scene.add.ellipse(0, 0, 18, 25, 0x9c3434),
+    scene.add.circle(0, -16, 8, 0xe5b58a),
+    scene.add.arc(0, -18, 8, 180, 360, false, 0x30251d),
+    scene.add.rectangle(0, 4, 23, 5, 0x8a633c)
+  ]);
+
+  // Bar kesehatan musuh
+  enemy.add(
+    scene.add.rectangle(0, -34, 32, 5, 0x333333)
+  );
+
+  const enemyHp = scene.add.rectangle(
+    -16, -34, 32, 5, 0xe44747
+  ).setOrigin(0, 0.5);
+
+  enemy.add(enemyHp);
+
+  enemy.hp = 100;
+  enemy.hpBar = enemyHp;
+
+  enemy.setDepth(y);
+
+  enemySoldiers.push(enemy);
+
+  // Gerakan penjagaan kecil
+  scene.tweens.add({
+    targets: enemy,
+    x: x + 18,
+    duration: 1800 + i * 200,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.inOut"
+  });
+}
+
 // =================================
 // IBU KOTA KERAJAAN
 // =================================
@@ -278,6 +523,275 @@ city.add(scene.add.text(
 scene.add.existing(city);
 
  
+// ===== LADANG GANDUM KERAJAAN =====
+
+const farm = scene.add.container(1900, 1550);
+
+const farmGround = scene.add.rectangle(
+  0, 0, 230, 125, 0x98733f
+);
+
+farm.add(farmGround);
+
+for (let i = 0; i < 35; i++) {
+  const x = -100 + (i % 7) * 32;
+  const y = -45 + Math.floor(i / 7) * 18;
+
+  const stalk = scene.add.container(x, y);
+
+  const stem = scene.add.rectangle(
+    0, 0, 3, 22, 0x4e7931
+  );
+
+  const grain = scene.add.ellipse(
+    0, -10, 7, 14, 0xe8c65a
+  );
+
+  stalk.add([stem, grain]);
+  farm.add(stalk);
+
+  scene.tweens.add({
+    targets: stalk,
+    angle: 7,
+    duration: 900 + i * 15,
+    yoyo: true,
+    repeat: -1
+  });
+}
+
+farm.setDepth(1350);
+
+scene.add.existing(farm);
+
+// Label ladang
+const farmLabel = scene.add.text(
+  1900, 1625,
+  "LADANG GANDUM",
+  {
+    fontSize: "15px",
+    color: "#ffffff",
+    backgroundColor: "#493522",
+    padding: { x: 6, y: 3 }
+  }
+).setOrigin(0.5);
+
+farmLabel.setDepth(1500);
+
+// ===== KINCIR ANGIN KERAJAAN =====
+
+const mill = scene.add.container(2070, 1430);
+
+const millShadow = scene.add.ellipse(
+  0, 45, 115, 35, 0x18351d, 0.35
+);
+
+const millBase = scene.add.rectangle(
+  0, 5, 65, 85, 0x9b7045
+);
+
+const millRoof = scene.add.triangle(
+  0, -55,
+  -48, 0, 48, 0, 0, -55,
+  0x70452d
+);
+
+const millHub = scene.add.container(0, -45);
+
+const blade1 = scene.add.rectangle(
+  0, -43, 13, 48, 0xf0dfb4
+);
+
+const blade2 = scene.add.rectangle(
+  43, 0, 48, 13, 0xf0dfb4
+);
+
+const blade3 = scene.add.rectangle(
+  0, 43, 13, 48, 0xf0dfb4
+);
+
+const blade4 = scene.add.rectangle(
+  -43, 0, 48, 13, 0xf0dfb4
+);
+
+const hubCenter = scene.add.circle(
+  0, 0, 10, 0x70452d
+);
+
+millHub.add([
+  blade1, blade2, blade3, blade4, hubCenter
+]);
+
+mill.add([
+  millShadow, millBase, millRoof, millHub
+]);
+
+mill.setDepth(1430);
+
+scene.add.existing(mill);
+
+scene.tweens.add({
+  targets: millHub,
+  angle: 360,
+  duration: 5000,
+  repeat: -1
+});
+
+// Label bangunan
+const millLabel = scene.add.text(
+  2070, 1500,
+  "KINCIR ANGIN",
+  {
+    fontSize: "15px",
+    color: "#ffffff",
+    backgroundColor: "#493522",
+    padding: { x: 6, y: 3 }
+  }
+).setOrigin(0.5);
+
+millLabel.setDepth(1500);
+
+// ===== TAMBANG EMAS KERAJAAN =====
+
+const goldMine = scene.add.container(2220, 1370);
+
+// Bayangan tambang
+goldMine.add(
+  scene.add.ellipse(0, 65, 190, 55, 0x18351d, 0.4)
+);
+
+// Gundukan batu
+goldMine.add(
+  scene.add.ellipse(-35, 5, 145, 110, 0x62645e)
+);
+
+goldMine.add(
+  scene.add.ellipse(45, 15, 125, 95, 0x777970)
+);
+
+// Pintu masuk tambang
+goldMine.add(
+  scene.add.rectangle(0, 35, 55, 65, 0x29251f)
+);
+
+// Urat emas
+goldMine.add(
+  scene.add.rectangle(-55, -5, 35, 9, 0xffd447)
+);
+
+goldMine.add(
+  scene.add.rectangle(30, -25, 42, 10, 0xffd447)
+);
+
+goldMine.add(
+  scene.add.rectangle(65, 18, 25, 8, 0xffd447)
+);
+
+// Bongkahan emas
+goldMine.add(
+  scene.add.circle(-105, 55, 13, 0xf5c542)
+);
+
+goldMine.add(
+  scene.add.circle(95, 55, 16, 0xffd447)
+);
+
+// Kilauan emas
+const sparkle = scene.add.circle(
+  30, -25, 5, 0xffffff
+);
+
+goldMine.add(sparkle);
+
+scene.tweens.add({
+  targets: sparkle,
+  alpha: 0.1,
+  duration: 700,
+  yoyo: true,
+  repeat: -1
+});
+
+goldMine.setDepth(1370);
+
+// Nama tambang
+const goldMineLabel = scene.add.text(
+  2220, 1450,
+  "TAMBANG EMAS",
+  {
+    fontSize: "15px",
+    color: "#ffffff",
+    backgroundColor: "#493522",
+    padding: { x: 7, y: 4 }
+  }
+).setOrigin(0.5);
+
+goldMineLabel.setDepth(1500);
+
+// ===== TAMBANG BATU KERAJAAN =====
+
+const stoneMine = scene.add.container(1770, 1330);
+
+// Bayangan
+stoneMine.add(
+  scene.add.ellipse(0, 65, 190, 45, 0x18351d, 0.4)
+);
+
+// Tebing batu
+stoneMine.add(
+  scene.add.ellipse(-25, 0, 150, 110, 0x777d80)
+);
+
+stoneMine.add(
+  scene.add.ellipse(45, 15, 115, 90, 0x969b9d)
+);
+
+// Pintu tambang
+stoneMine.add(
+  scene.add.rectangle(5, 35, 50, 65, 0x25282a)
+);
+
+// Detail bebatuan
+for (let i = 0; i < 8; i++) {
+  const rock = scene.add.circle(
+    -85 + i * 23,
+    55 + (i % 2) * 12,
+    9 + (i % 3) * 3,
+    0xaaaeb0
+  );
+
+  stoneMine.add(rock);
+}
+
+// Debu tambang
+const dust = scene.add.circle(
+  5, 75, 5, 0xd8c9a8, 0.6
+);
+
+stoneMine.add(dust);
+
+scene.tweens.add({
+  targets: dust,
+  y: 50,
+  alpha: 0,
+  duration: 1600,
+  repeat: -1
+});
+
+stoneMine.setDepth(1330);
+
+// Nama tambang
+const stoneMineLabel = scene.add.text(
+  1770, 1410,
+  "TAMBANG BATU",
+  {
+    fontSize: "15px",
+    color: "#ffffff",
+    backgroundColor: "#493522",
+    padding: { x: 7, y: 4 }
+  }
+).setOrigin(0.5);
+
+stoneMineLabel.setDepth(1500);
+
 // ===== PEKERJA KERAJAAN =====
 
 const workers = [];
@@ -380,6 +894,604 @@ function resetCamera(){
  camera.centerOn(1920,1280);
  camera.setZoom(0.85);
 }
+ 
+// ===== SISTEM PRODUKSI MAKANAN =====
+
+let kingdomFood = 800;
+
+function updateFoodDisplay() {
+  document.getElementById("food").textContent =
+    kingdomFood;
+}
+
+scene.time.addEvent({
+  delay: 5000,
+  loop: true,
+  callback: () => {
+    kingdomFood += 10;
+    updateFoodDisplay();
+  }
+});
+
+updateFoodDisplay();
+ 
+// ===== SISTEM PRODUKSI KAYU =====
+
+let kingdomWood = 400;
+
+function updateWoodDisplay() {
+  document.getElementById("wood").textContent =
+    kingdomWood;
+}
+
+scene.time.addEvent({
+  delay: 5000,
+  loop: true,
+  callback: () => {
+    kingdomWood += 5;
+    updateWoodDisplay();
+  }
+});
+
+updateWoodDisplay();
+ 
+// ===== SISTEM PRODUKSI EMAS =====
+
+let kingdomGold = 500;
+
+function updateGoldDisplay() {
+  document.getElementById("gold").textContent =
+    kingdomGold;
+}
+
+scene.time.addEvent({
+  delay: 5000,
+  loop: true,
+  callback: () => {
+    kingdomGold += 3;
+    updateGoldDisplay();
+  }
+});
+
+updateGoldDisplay();
+ 
+// ===== SISTEM PRODUKSI BATU =====
+
+let kingdomStone = 300;
+
+function updateStoneDisplay() {
+  document.getElementById("stone").textContent =
+    kingdomStone;
+}
+
+scene.time.addEvent({
+  delay: 5000,
+  loop: true,
+  callback: () => {
+    kingdomStone += 4;
+    updateStoneDisplay();
+  }
+});
+
+updateStoneDisplay();
+ 
+// ===== SISTEM PEMILIHAN BANGUNAN =====
+
+let selectedBuilding = null;
+
+const buildingCosts = {
+  house: { wood: 100, stone: 0, name: "Rumah" },
+  farm: { wood: 100, stone: 0, name: "Ladang" },
+  barracks: { wood: 150, stone: 100, name: "Barak" }
+};
+
+function selectBuilding(type) {
+  selectedBuilding = type;
+
+  const building = buildingCosts[type];
+
+  document.getElementById("build-status").textContent =
+    "Dipilih: " + building.name +
+    " — Ketuk lokasi di peta";
+ }
+   
+// ===== SISTEM PENEMPATAN BANGUNAN =====
+
+const placedBuildings = [];
+
+function placeBuilding(pointer) {
+  if (!selectedBuilding) return;
+
+  const cost = buildingCosts[selectedBuilding];
+
+  if (kingdomWood < cost.wood ||
+      kingdomStone < cost.stone) {
+    document.getElementById("build-status").textContent =
+      "Sumber daya tidak cukup!";
+    return;
+  }
+
+  const worldPoint = scene.cameras.main.getWorldPoint(
+    pointer.x,
+    pointer.y
+  );
+
+  const x = Math.round(worldPoint.x / 64) * 64;
+  const y = Math.round(worldPoint.y / 64) * 64;
+
+  if (Math.abs(x - 1920) < 180 &&
+      Math.abs(y - 1280) < 180) {
+    document.getElementById("build-status").textContent =
+      "Lokasi terlalu dekat ibu kota!";
+    return;
+  }
+
+  kingdomWood -= cost.wood;
+  kingdomStone -= cost.stone;
+
+  updateWoodDisplay();
+  updateStoneDisplay();
+
+  const colors = {
+    house: 0xb98550,
+    farm: 0xc9a34d,
+    barracks: 0x777777
+  };
+
+  const building = scene.add.container(x, y);
+
+  const base = scene.add.rectangle(
+    0, 0, 75, 65, colors[selectedBuilding]
+  );
+
+  const roof = scene.add.triangle(
+    0, -40,
+    -48, 0,
+    48, 0,
+    0, -40,
+    0x713f2c
+  );
+
+  const buildingLabel = scene.add.text(
+    0, 48,
+    cost.name,
+    {
+      fontSize: "13px",
+      color: "#ffffff",
+      backgroundColor: "#493522",
+      padding: { x: 5, y: 3 }
+    }
+  ).setOrigin(0.5);
+
+  building.add([base, roof, buildingLabel]);
+  building.setDepth(y);
+
+  placedBuildings.push(building);
+
+  document.getElementById("build-status").textContent =
+    cost.name + " berhasil dibangun!";
+
+  selectedBuilding = null;
+}
+
+// Hubungkan klik peta dengan sistem pembangunan
+scene.input.on("pointerdown", function(pointer) {
+  if (selectedBuilding) {
+    placeBuilding(pointer);
+  }
+});
+
+// ===== PENEMPATAN BANGUNAN DENGAN PEMERIKSAAN LOKASI =====
+
+function placeBuilding(pointer) {
+  if (!selectedBuilding) return;
+
+  const cost = buildingCosts[selectedBuilding];
+
+  if (kingdomWood < cost.wood ||
+      kingdomStone < cost.stone) {
+    document.getElementById("build-status").textContent =
+      "Sumber daya tidak cukup!";
+    return;
+  }
+
+  const worldPoint = scene.cameras.main.getWorldPoint(
+    pointer.x,
+    pointer.y
+  );
+
+  const x = Math.round(worldPoint.x / 64) * 64;
+  const y = Math.round(worldPoint.y / 64) * 64;
+
+  if (x < 100 || x > 3740 || y < 100 || y > 2460) {
+    document.getElementById("build-status").textContent =
+      "Lokasi di luar wilayah!";
+    return;
+  }
+
+  // Hindari area ibu kota
+  if (Math.abs(x - 1920) < 180 &&
+      Math.abs(y - 1280) < 180) {
+    document.getElementById("build-status").textContent =
+      "Terlalu dekat ibu kota!";
+    return;
+  }
+
+  // Hindari sungai
+  const riverX =
+    1900 +
+    Math.sin(y / 260) * 260 +
+    Math.sin(y / 110) * 65;
+
+  if (Math.abs(x - riverX) < 115) {
+    document.getElementById("build-status").textContent =
+      "Tidak bisa membangun di sungai!";
+    return;
+  }
+
+  // Hindari bangunan yang sudah ada
+  const occupied = placedBuildings.some(b =>
+    Math.abs(b.x - x) < 100 &&
+    Math.abs(b.y - y) < 90
+  );
+
+  if (occupied) {
+    document.getElementById("build-status").textContent =
+      "Lokasi sudah ditempati!";
+    return;
+  }
+
+  kingdomWood -= cost.wood;
+  kingdomStone -= cost.stone;
+
+  updateWoodDisplay();
+  updateStoneDisplay();
+
+  const colors = {
+    house: 0xb98550,
+    farm: 0xc9a34d,
+    barracks: 0x777777
+  };
+
+  const building = scene.add.container(x, y);
+
+  const base = scene.add.rectangle(
+    0, 0, 75, 65, colors[selectedBuilding]
+  );
+
+  const roof = scene.add.triangle(
+    0, -40,
+    -48, 0, 48, 0, 0, -40,
+    0x713f2c
+  );
+
+  const buildingLabel = scene.add.text(
+    0, 48, cost.name,
+    {
+      fontSize: "13px",
+      color: "#ffffff",
+      backgroundColor: "#493522",
+      padding: { x: 5, y: 3 }
+    }
+  ).setOrigin(0.5);
+
+  building.add([base, roof, buildingLabel]);
+  building.setDepth(y);
+
+  placedBuildings.push(building);
+
+  document.getElementById("build-status").textContent =
+    cost.name + " berhasil dibangun!";
+
+  selectedBuilding = null;
+}
+
+// ===== DESAIN VISUAL BANGUNAN =====
+
+const building = scene.add.container(x, y);
+
+if (selectedBuilding === "house") {
+  // Rumah penduduk
+  building.add(
+    scene.add.rectangle(0, 5, 76, 58, 0xc18a54)
+  );
+
+  building.add(
+    scene.add.triangle(
+      0, -43,
+      -48, -5, 48, -5, 0, -43,
+      0x743d2b
+    )
+  );
+
+  building.add(
+    scene.add.rectangle(0, 19, 17, 30, 0x543321)
+  );
+
+  building.add(
+    scene.add.rectangle(-23, -2, 13, 15, 0x9bd7e8)
+  );
+}
+
+else if (selectedBuilding === "farm") {
+  // Ladang pertanian
+  building.add(
+    scene.add.rectangle(0, 0, 100, 75, 0x98733f)
+  );
+
+  for (let i = 0; i < 5; i++) {
+    building.add(
+      scene.add.rectangle(
+        -38 + i * 19, 0, 5, 62, 0xe5bd52
+      )
+    );
+  }
+}
+
+else if (selectedBuilding === "barracks") {
+  // Barak militer
+  building.add(
+    scene.add.rectangle(0, 0, 105, 75, 0x777777)
+  );
+
+  building.add(
+    scene.add.triangle(
+      0, -50,
+      -60, -5, 60, -5, 0, -50,
+      0x743d2b
+    )
+  );
+
+  building.add(
+    scene.add.rectangle(0, 15, 20, 35, 0x332b27)
+  );
+
+  building.add(
+    scene.add.rectangle(0, -55, 5, 30, 0xd8c28a)
+  );
+}
+
+const buildingLabel = scene.add.text(
+  0, 55, cost.name,
+  {
+    fontSize: "13px",
+    color: "#ffffff",
+    backgroundColor: "#493522",
+    padding: { x: 5, y: 3 }
+  }
+).setOrigin(0.5);
+
+building.add(buildingLabel);
+building.setDepth(y);
+
+placedBuildings.push(building);
+
+// ===== SISTEM REKRUTMEN PRAJURIT =====
+
+let soldiers = [];
+
+function recruitSoldier() {
+  if (soldiers.length >= 20) {
+    document.getElementById("army-status").textContent =
+      "Jumlah pasukan sudah maksimal!";
+    return;
+  }
+
+  if (kingdomGold < 50 || kingdomFood < 30) {
+    document.getElementById("army-status").textContent =
+      "Emas atau makanan tidak cukup!";
+    return;
+  }
+
+  kingdomGold -= 50;
+  kingdomFood -= 30;
+
+  updateGoldDisplay();
+  updateFoodDisplay();
+
+  const x = 1920 + Math.random() * 180 - 90;
+  const y = 1280 + Math.random() * 180 - 90;
+
+  const soldier = scene.add.container(x, y);
+
+  soldier.add([
+    scene.add.ellipse(0, 13, 23, 8, 0x18351d, 0.4),
+    scene.add.ellipse(0, 0, 18, 25, 0x425b87),
+    scene.add.circle(0, -16, 8, 0xe5b58a),
+    scene.add.arc(0, -18, 8, 180, 360, false, 0x30251d),
+    scene.add.rectangle(0, 4, 23, 5, 0x8a633c)
+  ]);
+
+  soldier.setDepth(y);
+
+// ===== STATUS KESEHATAN PRAJURIT =====
+
+soldier.hp = 100;
+
+const hpBackground = scene.add.rectangle(
+  0, -34, 32, 5, 0x333333
+);
+
+const hpBar = scene.add.rectangle(
+  -16, -34, 32, 5, 0x39db62
+).setOrigin(0, 0.5);
+
+soldier.add([hpBackground, hpBar]);
+
+soldier.hpBar = hpBar;
+      
+  soldiers.push(soldier);
+
+  document.getElementById("army-count").textContent =
+    "Pasukan: " + soldiers.length;
+
+  document.getElementById("army-status").textContent =
+    "Prajurit berhasil direkrut!";
+}
+
+
+// ===== KONTROL BANYAK PASUKAN =====
+
+let selectedSoldiers = [];
+let selectionRings = [];
+
+function clearSoldierSelection() {
+  selectedSoldiers = [];
+
+  selectionRings.forEach(ring => ring.destroy());
+  selectionRings = [];
+}
+
+function selectSoldier(soldier) {
+  if (selectedSoldiers.includes(soldier)) return;
+
+  selectedSoldiers.push(soldier);
+
+  const ring = scene.add.ellipse(
+    soldier.x,
+    soldier.y + 15,
+    42, 15,
+    0x35e8ff,
+    0.35
+  );
+
+  ring.setStrokeStyle(2, 0x35e8ff);
+  ring.setDepth(5000);
+
+  selectionRings.push(ring);
+}
+
+// Pasang interaksi pada prajurit yang sudah ada
+soldiers.forEach(soldier => {
+  soldier.setInteractive(
+    new Phaser.Geom.Rectangle(-15, -23, 30, 46),
+    Phaser.Geom.Rectangle.Contains
+  );
+
+  soldier.on("pointerdown", function(pointer) {
+    pointer.event.stopPropagation();
+    selectSoldier(soldier);
+  });
+});
+
+// Ketuk tanah untuk menggerakkan semua prajurit terpilih
+scene.input.on("pointerdown", function(pointer) {
+  if (selectedSoldiers.length === 0) return;
+
+  const world = scene.cameras.main.getWorldPoint(
+    pointer.x,
+    pointer.y
+  );
+
+  const targetX = Phaser.Math.Clamp(world.x, 50, 3790);
+  const targetY = Phaser.Math.Clamp(world.y, 50, 2510);
+
+  selectedSoldiers.forEach((soldier, index) => {
+    
+let offsetX = 0;
+let offsetY = 0;
+
+if (currentFormation === "line") {
+  offsetX = (index % 3) * 45;
+  offsetY = Math.floor(index / 3) * 45;
+}
+
+else if (currentFormation === "square") {
+  offsetX = (index % 2) * 45;
+  offsetY = Math.floor(index / 2) * 45;
+}
+
+else if (currentFormation === "wedge") {
+  offsetX = (index % 3 - 1) * 45;
+  offsetY = Math.floor(index / 3) * 45 +
+    Math.abs(index % 3 - 1) * 35;
+         }
+   
+    scene.tweens.add({
+      targets: soldier,
+      x: targetX + offsetX,
+      y: targetY + offsetY,
+      duration: 1800,
+      ease: "Linear"
+    });
+  });
+
+  selectedSoldiers.forEach((soldier, index) => {
+    const ring = selectionRings[index];
+
+    if (ring) {
+      scene.tweens.add({
+        targets: ring,
+        x: targetX + (index % 3) * 35,
+        y: targetY + Math.floor(index / 3) * 35 + 15,
+        duration: 1800,
+        ease: "Linear"
+      });
+    }
+  });
+});
+
+// ===== FORMASI MILITER =====
+
+let currentFormation = "line";
+
+function setFormation(type) {
+  currentFormation = type;
+
+  document.getElementById("army-status").textContent =
+    "Formasi: " + type;
+}
+ 
+// ===== SISTEM PERTEMPURAN RTS =====
+
+let battleActive = true;
+
+function startBattle() {
+  if (!battleActive) return;
+
+  soldiers.forEach(soldier => {
+    if (soldier.hp <= 0) return;
+
+    const target = enemySoldiers.find(enemy =>
+      enemy.hp > 0 &&
+      Phaser.Math.Distance.Between(
+        soldier.x, soldier.y,
+        enemy.x, enemy.y
+      ) < 180
+    );
+
+    if (!target) return;
+
+    const distance = Phaser.Math.Distance.Between(
+      soldier.x, soldier.y,
+      target.x, target.y
+    );
+
+    if (distance > 55) {
+      scene.physics.moveToObject(
+        soldier, target, 55
+      );
+    } else {
+      target.hp -= 10;
+      target.hp = Math.max(0, target.hp);
+
+      target.hpBar.width = 32 * target.hp / 100;
+
+      scene.time.delayedCall(900, () => {
+        if (target.hp <= 0) {
+          target.setVisible(false);
+        }
+      });
+    }
+  });
+}
+
+scene.time.addEvent({
+  delay: 1000,
+  loop: true,
+  callback: startBattle
+});
+
 </script>
 </body>
 </html>
