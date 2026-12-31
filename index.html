@@ -3,258 +3,258 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kingdom Strategy</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: #17251d;
-  color: white;
-  font-family: Arial, sans-serif;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#17251d;color:white;
+ font-family:Arial,sans-serif
 }
-header {
-  background: #263d2d;
-  padding: 16px;
-  text-align: center;
+header{
+ background:#263d2d;padding:15px;text-align:center
 }
-h1 { margin: 5px; font-size: 23px; }
-main { padding: 15px; max-width: 650px; margin: auto; }
-h2 { color: #e9c477; }
-.resources {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
+main{max-width:650px;margin:auto;padding:14px}
+h2{color:#e9c477;font-size:19px}
+.resources{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px
 }
-.resource, .building {
-  background: #344b38;
-  border-radius: 10px;
-  padding: 13px;
+.resource,.panel{
+ background:#344b38;padding:12px;border-radius:9px
 }
-.map {
-  background: #526b40;
-  border: 3px solid #81935b;
-  border-radius: 12px;
-  min-height: 160px;
-  padding: 15px;
-  text-align: center;
-  margin: 15px 0;
+button{
+ background:#c99a43;color:#17251d;border:0;
+ border-radius:7px;padding:12px;font-weight:bold;
+ cursor:pointer
 }
-.buildings {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+.map{
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:5px;background:#263d2d;padding:7px;
+ border-radius:10px
 }
-button {
-  background: #c99a43;
-  border: none;
-  color: #17251d;
-  font-weight: bold;
-  border-radius: 8px;
-  padding: 12px;
-  margin-top: 8px;
-  width: 100%;
+.tile{
+ aspect-ratio:1;background:#718c50;
+ border:2px solid #9aaf6d;border-radius:5px;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;font-size:25px;padding:2px;
+ color:white
 }
-button:disabled {
-  background: #777;
-  color: #ddd;
+.tile small{font-size:9px}
+.tile.castle{background:#77718c}
+.tile.empty{background:#627d49}
+.tile.selected{border:3px solid #ffd45d}
+.buildOptions{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px
 }
-small { color: #d9dfd3; }
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #aaa;
-}
+.buildOptions button{font-size:12px}
+.active{outline:3px solid #fff}
+#message{color:#f2d38b;min-height:20px}
 </style>
 </head>
 <body>
 
 <header>
-  <h1>👑 KINGDOM STRATEGY</h1>
-  <p>Bangun kerajaanmu sendiri</p>
+<h1>👑 KINGDOM STRATEGY</h1>
+<p>Bangun kerajaanmu sendiri</p>
 </header>
 
 <main>
-  <h2>📦 Sumber Daya Kerajaan</h2>
-  <div class="resources">
-    <div class="resource">🪵 Kayu: <b id="wood">100</b></div>
-    <div class="resource">🪨 Batu: <b id="stone">100</b></div>
-    <div class="resource">🌾 Makanan: <b id="food">100</b></div>
-    <div class="resource">💰 Emas: <b id="gold">100</b></div>
-  </div>
+<h2>📦 Sumber Daya</h2>
+<div class="resources">
+<div class="resource">🪵 Kayu: <b id="wood">100</b></div>
+<div class="resource">🪨 Batu: <b id="stone">100</b></div>
+<div class="resource">🌾 Makanan: <b id="food">100</b></div>
+<div class="resource">💰 Emas: <b id="gold">100</b></div>
+</div>
 
-  <h2>🌲 Kumpulkan Sumber Daya</h2>
-  <div class="resources">
-    <button onclick="gather('wood')">Kumpulkan Kayu</button>
-    <button onclick="gather('stone')">Kumpulkan Batu</button>
-    <button onclick="gather('food')">Kumpulkan Makanan</button>
-    <button onclick="gather('gold')">Kumpulkan Emas</button>
-  </div>
+<h2>🏰 Peta Kerajaan</h2>
+<div class="panel">
+<p>Kerajaan Pemula</p>
+<div id="map" class="map"></div>
+<p id="message">Pilih bangunan, lalu pilih petak kosong.</p>
+</div>
 
-  <h2>🏰 Wilayah Kerajaan</h2>
-  <div class="map">
-    <div style="font-size:45px">🏰</div>
-    <h3>Kerajaan Pemula</h3>
-    <p id="population">Penduduk: 10</p>
-    <p id="buildingCount">Bangunan: 0</p>
-  </div>
+<h2>🔨 Pilih Bangunan</h2>
+<div class="buildOptions">
+<button onclick="selectBuilding('lumber',this)">
+🪓 Penebangan<br>30 kayu, 10 batu
+</button>
+<button onclick="selectBuilding('mine',this)">
+⛏️ Tambang<br>20 kayu, 20 batu
+</button>
+<button onclick="selectBuilding('farm',this)">
+🌾 Pertanian<br>20 kayu, 10 batu
+</button>
+<button onclick="selectBuilding('house',this)">
+🏠 Rumah<br>30 kayu, 20 batu
+</button>
+</div>
 
-  <h2>🔨 Bangun Kerajaan</h2>
-  <div class="buildings">
+<h2>📊 Statistik Kerajaan</h2>
+<div class="panel">
+<p id="population">Penduduk: 10</p>
+<p id="buildingCount">Bangunan: 0</p>
+<p id="production">Produksi: belum ada</p>
+</div>
 
-    <div class="building">
-      <h3>🪓 Penebangan Kayu</h3>
-      <small>Produksi 5 kayu setiap 5 detik.</small>
-      <p>Biaya: 30 kayu, 10 batu</p>
-      <button onclick="build('lumber')">Bangun</button>
-      <p id="lumberCount">Jumlah: 0</p>
-    </div>
-
-    <div class="building">
-      <h3>⛏️ Tambang Batu</h3>
-      <small>Produksi 5 batu setiap 5 detik.</small>
-      <p>Biaya: 20 kayu, 20 batu</p>
-      <button onclick="build('mine')">Bangun</button>
-      <p id="mineCount">Jumlah: 0</p>
-    </div>
-
-    <div class="building">
-      <h3>🌾 Pertanian</h3>
-      <small>Produksi 5 makanan setiap 5 detik.</small>
-      <p>Biaya: 20 kayu, 10 batu</p>
-      <button onclick="build('farm')">Bangun</button>
-      <p id="farmCount">Jumlah: 0</p>
-    </div>
-
-    <div class="building">
-      <h3>🏠 Rumah</h3>
-      <small>Menambah kapasitas penduduk.</small>
-      <p>Biaya: 30 kayu, 20 batu</p>
-      <button onclick="build('house')">Bangun</button>
-      <p id="houseCount">Jumlah: 0</p>
-    </div>
-  </div>
-
-  <button onclick="saveGame()">💾 Simpan Permainan</button>
-  <button onclick="resetGame()" style="background:#a94c43;color:white">
-    Reset Permainan
-  </button>
-
-  <p id="message">Selamat datang, Raja!</p>
+<button style="width:100%;margin-top:15px" onclick="saveGame()">
+💾 Simpan Permainan
+</button>
+<button style="width:100%;margin-top:8px;background:#a94c43;color:white"
+onclick="resetGame()">Reset Permainan</button>
 </main>
 
-<footer>Kingdom Strategy — Versi 0.1</footer>
-
 <script>
-const initialState = {
-  wood: 100,
-  stone: 100,
-  food: 100,
-  gold: 100,
-  population: 10,
-  lumber: 0,
-  mine: 0,
-  farm: 0,
-  house: 0
+const initial={
+ wood:100,stone:100,food:100,gold:100,
+ population:10,lumber:0,mine:0,farm:0,house:0
 };
 
-let state = {...initialState};
+let state={...initial};
+let selected=null;
+let mapData=Array(25).fill(null);
+mapData[12]='castle';
 
-function update() {
-  ['wood','stone','food','gold'].forEach(k => {
-    document.getElementById(k).textContent = state[k];
-  });
+const info={
+ lumber:{name:'Penebangan Kayu',icon:'🪓',wood:30,stone:10},
+ mine:{name:'Tambang Batu',icon:'⛏️',wood:20,stone:20},
+ farm:{name:'Pertanian',icon:'🌾',wood:20,stone:10},
+ house:{name:'Rumah',icon:'🏠',wood:30,stone:20}
+};
 
-  document.getElementById('population').textContent =
-    'Penduduk: ' + state.population;
-
-  const total = state.lumber + state.mine +
-    state.farm + state.house;
-
-  document.getElementById('buildingCount').textContent =
-    'Bangunan: ' + total;
-
-  ['lumber','mine','farm','house'].forEach(k => {
-    document.getElementById(k+'Count').textContent =
-      'Jumlah: ' + state[k];
-  });
+function selectBuilding(type,button){
+ selected=type;
+ document.querySelectorAll('.buildOptions button')
+ .forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ msg('Pilih petak kosong untuk membangun '+info[type].name);
 }
 
-function message(text) {
-  document.getElementById('message').textContent = text;
+function msg(t){
+ document.getElementById('message').textContent=t;
 }
 
-function gather(type) {
-  state[type] += 10;
-  update();
-  saveGame(false);
-}
+function drawMap(){
+ const map=document.getElementById('map');
+ map.innerHTML='';
 
-function build(type) {
-  const costs = {
-    lumber: {wood:30, stone:10},
-    mine: {wood:20, stone:20},
-    farm: {wood:20, stone:10},
-    house: {wood:30, stone:20}
-  };
+ mapData.forEach((type,i)=>{
+  const tile=document.createElement('button');
+  tile.className='tile '+(type==='castle'?'castle':'empty');
 
-  const cost = costs[type];
-
-  if (state.wood < cost.wood ||
-      state.stone < cost.stone) {
-    message('Sumber daya tidak cukup!');
-    return;
+  if(i===12){
+   tile.innerHTML='🏰<small>Kastil</small>';
+  }else if(type){
+   tile.innerHTML=info[type].icon+
+   '<small>'+info[type].name+'</small>';
+  }else{
+   tile.innerHTML='🌱<small>Kosong</small>';
   }
 
-  state.wood -= cost.wood;
-  state.stone -= cost.stone;
-  state[type]++;
-
-  if (type === 'house') {
-    state.population += 5;
-  }
-
-  update();
-  saveGame(false);
-  message('Berhasil membangun: ' + type);
+  tile.onclick=()=>placeBuilding(i);
+  map.appendChild(tile);
+ });
 }
 
-function saveGame(showMessage = true) {
-  localStorage.setItem('kingdomSave', JSON.stringify(state));
-  if (showMessage) message('Permainan berhasil disimpan!');
+function placeBuilding(i){
+ if(i===12){msg('Ini adalah lokasi kastil utama.');return}
+ if(mapData[i]){
+  msg('Petak ini sudah ditempati.');
+  return;
+ }
+ if(!selected){
+  msg('Pilih jenis bangunan terlebih dahulu.');
+  return;
+ }
+
+ const b=info[selected];
+
+ if(state.wood<b.wood||state.stone<b.stone){
+  msg('Sumber daya tidak cukup!');
+  return;
+ }
+
+ state.wood-=b.wood;
+ state.stone-=b.stone;
+ state[selected]++;
+ mapData[i]=selected;
+
+ if(selected==='house')state.population+=5;
+
+ msg(b.name+' berhasil dibangun!');
+ selected=null;
+
+ document.querySelectorAll('.buildOptions button')
+ .forEach(x=>x.classList.remove('active'));
+
+ update();
+ saveGame(false);
 }
 
-function loadGame() {
-  const saved = localStorage.getItem('kingdomSave');
-  if (saved) {
-    try {
-      const parsed = JSON.parse(saved);
-      if (parsed && Object.keys(initialState).every(
-        k => Number.isFinite(parsed[k]) && parsed[k] >= 0
-      )) {
-        state = {...initialState, ...parsed};
-      }
-    } catch (e) {
-      state = {...initialState};
+function update(){
+ ['wood','stone','food','gold'].forEach(k=>{
+  document.getElementById(k).textContent=state[k];
+ });
+
+ const total=state.lumber+state.mine+
+ state.farm+state.house;
+
+ document.getElementById('population').textContent=
+ 'Penduduk: '+state.population;
+
+ document.getElementById('buildingCount').textContent=
+ 'Bangunan: '+total;
+
+ document.getElementById('production').textContent=
+ 'Produksi per 5 detik: Kayu '+state.lumber*5+
+ ', Batu '+state.mine*5+
+ ', Makanan '+state.farm*5;
+
+ drawMap();
+}
+
+function saveGame(show=true){
+ localStorage.setItem('kingdomSave',JSON.stringify({
+  state:state,mapData:mapData
+ }));
+ if(show)msg('Permainan berhasil disimpan!');
+}
+
+function loadGame(){
+ try{
+  const saved=JSON.parse(localStorage.getItem('kingdomSave'));
+  if(saved){
+   if(saved.state){
+    state={...initial,...saved.state};
+    if(Array.isArray(saved.mapData)&&saved.mapData.length===25){
+     mapData=saved.mapData;
     }
+   }else{
+    state={...initial,...saved};
+   }
   }
+ }catch(e){}
+ mapData[12]='castle';
 }
 
-function resetGame() {
-  if (!confirm('Reset seluruh perkembangan kerajaan?')) return;
-  state = {...initialState};
-  saveGame(false);
-  update();
-  message('Kerajaan dimulai kembali!');
+function resetGame(){
+ if(!confirm('Yakin ingin menghapus perkembangan kerajaan?'))return;
+ state={...initial};
+ mapData=Array(25).fill(null);
+ mapData[12]='castle';
+ saveGame(false);
+ update();
+ msg('Kerajaan baru telah dimulai.');
 }
 
-setInterval(() => {
-  state.wood += state.lumber * 5;
-  state.stone += state.mine * 5;
-  state.food += state.farm * 5;
-  update();
-  saveGame(false);
-}, 5000);
+setInterval(()=>{
+ state.wood+=state.lumber*5;
+ state.stone+=state.mine*5;
+ state.food+=state.farm*5;
+ update();
+ saveGame(false);
+},5000);
 
 loadGame();
 update();
