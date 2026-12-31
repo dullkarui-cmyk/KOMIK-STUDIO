@@ -3,261 +3,233 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kingdom Strategy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kingdom Strategy RTS</title>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;background:#17251d;color:white;
- font-family:Arial,sans-serif
+ font-family:Arial,sans-serif;overflow:hidden;
+ touch-action:none;
 }
-header{
- background:#263d2d;padding:15px;text-align:center
+#game{width:100vw;height:100dvh}
+#game canvas{display:block}
+.top{
+ position:fixed;top:0;left:0;width:100%;
+ background:#17251ddd;padding:10px;
+ z-index:5;text-align:center;
+ pointer-events:none;
 }
-main{max-width:650px;margin:auto;padding:14px}
-h2{color:#e9c477;font-size:19px}
-.resources{
- display:grid;grid-template-columns:1fr 1fr;gap:8px
+.top h2{margin:2px;font-size:18px}
+.top p{margin:4px;font-size:11px;color:#ddd}
+.controls{
+ position:fixed;right:12px;bottom:20px;
+ display:flex;gap:8px;z-index:10;
 }
-.resource,.panel{
- background:#344b38;padding:12px;border-radius:9px
+.controls button{
+ width:48px;height:48px;border:1px solid #d7bd78;
+ border-radius:10px;background:#263d2d;
+ color:white;font-size:23px;font-weight:bold;
 }
-button{
- background:#c99a43;color:#17251d;border:0;
- border-radius:7px;padding:12px;font-weight:bold;
- cursor:pointer
+.hint{
+ position:fixed;bottom:25px;left:12px;
+ background:#17251ddd;padding:9px;
+ border-radius:8px;font-size:11px;
+ pointer-events:none;
 }
-.map{
- display:grid;
- grid-template-columns:repeat(5,1fr);
- gap:5px;background:#263d2d;padding:7px;
- border-radius:10px
-}
-.tile{
- aspect-ratio:1;background:#718c50;
- border:2px solid #9aaf6d;border-radius:5px;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;font-size:25px;padding:2px;
- color:white
-}
-.tile small{font-size:9px}
-.tile.castle{background:#77718c}
-.tile.empty{background:#627d49}
-.tile.selected{border:3px solid #ffd45d}
-.buildOptions{
- display:grid;grid-template-columns:1fr 1fr;gap:8px
-}
-.buildOptions button{font-size:12px}
-.active{outline:3px solid #fff}
-#message{color:#f2d38b;min-height:20px}
 </style>
 </head>
 <body>
 
-<header>
-<h1>👑 KINGDOM STRATEGY</h1>
-<p>Bangun kerajaanmu sendiri</p>
-</header>
-
-<main>
-<h2>📦 Sumber Daya</h2>
-<div class="resources">
-<div class="resource">🪵 Kayu: <b id="wood">100</b></div>
-<div class="resource">🪨 Batu: <b id="stone">100</b></div>
-<div class="resource">🌾 Makanan: <b id="food">100</b></div>
-<div class="resource">💰 Emas: <b id="gold">100</b></div>
+<div class="top">
+<h2>👑 KINGDOM STRATEGY</h2>
+<p>REAL-TIME STRATEGY · WORLD MAP</p>
 </div>
 
-<h2>🏰 Peta Kerajaan</h2>
-<div class="panel">
-<p>Kerajaan Pemula</p>
-<div id="map" class="map"></div>
-<p id="message">Pilih bangunan, lalu pilih petak kosong.</p>
-</div>
+<div id="game"></div>
 
-<h2>🔨 Pilih Bangunan</h2>
-<div class="buildOptions">
-<button onclick="selectBuilding('lumber',this)">
-🪓 Penebangan<br>30 kayu, 10 batu
-</button>
-<button onclick="selectBuilding('mine',this)">
-⛏️ Tambang<br>20 kayu, 20 batu
-</button>
-<button onclick="selectBuilding('farm',this)">
-🌾 Pertanian<br>20 kayu, 10 batu
-</button>
-<button onclick="selectBuilding('house',this)">
-🏠 Rumah<br>30 kayu, 20 batu
-</button>
-</div>
+<div class="hint">Geser layar untuk menjelajahi dunia</div>
 
-<h2>📊 Statistik Kerajaan</h2>
-<div class="panel">
-<p id="population">Penduduk: 10</p>
-<p id="buildingCount">Bangunan: 0</p>
-<p id="production">Produksi: belum ada</p>
+<div class="controls">
+<button onclick="zoom(-0.15)">−</button>
+<button onclick="zoom(0.15)">+</button>
+<button onclick="resetCamera()">⌖</button>
 </div>
-
-<button style="width:100%;margin-top:15px" onclick="saveGame()">
-💾 Simpan Permainan
-</button>
-<button style="width:100%;margin-top:8px;background:#a94c43;color:white"
-onclick="resetGame()">Reset Permainan</button>
-</main>
 
 <script>
-const initial={
- wood:100,stone:100,food:100,gold:100,
- population:10,lumber:0,mine:0,farm:0,house:0
+let worldScene;
+
+const config={
+ type:Phaser.AUTO,
+ parent:'game',
+ backgroundColor:'#477c45',
+ scale:{
+  mode:Phaser.Scale.RESIZE,
+  width:'100%',
+  height:'100%'
+ },
+ render:{antialias:true},
+ scene:{create:createWorld}
 };
 
-let state={...initial};
-let selected=null;
-let mapData=Array(25).fill(null);
-mapData[12]='castle';
+const game=new Phaser.Game(config);
 
-const info={
- lumber:{name:'Penebangan Kayu',icon:'🪓',wood:30,stone:10},
- mine:{name:'Tambang Batu',icon:'⛏️',wood:20,stone:20},
- farm:{name:'Pertanian',icon:'🌾',wood:20,stone:10},
- house:{name:'Rumah',icon:'🏠',wood:30,stone:20}
-};
+function createWorld(){
+ worldScene=this;
 
-function selectBuilding(type,button){
- selected=type;
- document.querySelectorAll('.buildOptions button')
- .forEach(b=>b.classList.remove('active'));
- button.classList.add('active');
- msg('Pilih petak kosong untuk membangun '+info[type].name);
-}
+ const scene=this;
+ const graphics=scene.add.graphics();
 
-function msg(t){
- document.getElementById('message').textContent=t;
-}
+ const tile=64;
+ const columns=60;
+ const rows=40;
 
-function drawMap(){
- const map=document.getElementById('map');
- map.innerHTML='';
-
- mapData.forEach((type,i)=>{
-  const tile=document.createElement('button');
-  tile.className='tile '+(type==='castle'?'castle':'empty');
-
-  if(i===12){
-   tile.innerHTML='🏰<small>Kastil</small>';
-  }else if(type){
-   tile.innerHTML=info[type].icon+
-   '<small>'+info[type].name+'</small>';
-  }else{
-   tile.innerHTML='🌱<small>Kosong</small>';
-  }
-
-  tile.onclick=()=>placeBuilding(i);
-  map.appendChild(tile);
- });
-}
-
-function placeBuilding(i){
- if(i===12){msg('Ini adalah lokasi kastil utama.');return}
- if(mapData[i]){
-  msg('Petak ini sudah ditempati.');
-  return;
- }
- if(!selected){
-  msg('Pilih jenis bangunan terlebih dahulu.');
-  return;
+ function noise(x,y){
+  const n=Math.sin(x*127.1+y*311.7)*43758.5453;
+  return n-Math.floor(n);
  }
 
- const b=info[selected];
-
- if(state.wood<b.wood||state.stone<b.stone){
-  msg('Sumber daya tidak cukup!');
-  return;
+ function river(x){
+  return 19+Math.sin(x*0.12)*5+
+  Math.sin(x*0.035)*4;
  }
 
- state.wood-=b.wood;
- state.stone-=b.stone;
- state[selected]++;
- mapData[i]=selected;
+ // Membuat daratan
+ for(let y=0;y<rows;y++){
+  for(let x=0;x<columns;x++){
 
- if(selected==='house')state.population+=5;
+   const n=noise(x,y);
+   const distance=Math.abs(y-river(x));
 
- msg(b.name+' berhasil dibangun!');
- selected=null;
+   let color;
 
- document.querySelectorAll('.buildOptions button')
- .forEach(x=>x.classList.remove('active'));
-
- update();
- saveGame(false);
-}
-
-function update(){
- ['wood','stone','food','gold'].forEach(k=>{
-  document.getElementById(k).textContent=state[k];
- });
-
- const total=state.lumber+state.mine+
- state.farm+state.house;
-
- document.getElementById('population').textContent=
- 'Penduduk: '+state.population;
-
- document.getElementById('buildingCount').textContent=
- 'Bangunan: '+total;
-
- document.getElementById('production').textContent=
- 'Produksi per 5 detik: Kayu '+state.lumber*5+
- ', Batu '+state.mine*5+
- ', Makanan '+state.farm*5;
-
- drawMap();
-}
-
-function saveGame(show=true){
- localStorage.setItem('kingdomSave',JSON.stringify({
-  state:state,mapData:mapData
- }));
- if(show)msg('Permainan berhasil disimpan!');
-}
-
-function loadGame(){
- try{
-  const saved=JSON.parse(localStorage.getItem('kingdomSave'));
-  if(saved){
-   if(saved.state){
-    state={...initial,...saved.state};
-    if(Array.isArray(saved.mapData)&&saved.mapData.length===25){
-     mapData=saved.mapData;
-    }
+   if(distance<1.1){
+    color=0x397fba;
+   }else if(distance<1.8){
+    color=0x9caa6a;
+   }else if(n>0.94){
+    color=0x788b73;
+   }else if(n>0.78){
+    color=0x557e45;
    }else{
-    state={...initial,...saved};
+    color=0x729c50;
+   }
+
+   graphics.fillStyle(color,1);
+   graphics.fillRect(x*tile,y*tile,tile,tile);
+
+   // Detail tanah
+   if(distance>2 && n>0.78 && n<0.94){
+    graphics.fillStyle(0x315d35,1);
+    graphics.fillCircle(
+     x*tile+32,y*tile+32,5
+    );
+   }
+
+   // Pegunungan
+   if(n>0.94 && distance>3){
+    graphics.fillStyle(0x68736b,1);
+    graphics.fillTriangle(
+     x*tile+8,y*tile+52,
+     x*tile+32,y*tile+8,
+     x*tile+56,y*tile+52
+    );
+
+    graphics.fillStyle(0xd8ded5,1);
+    graphics.fillTriangle(
+     x*tile+23,y*tile+25,
+     x*tile+32,y*tile+8,
+     x*tile+41,y*tile+25
+    );
+   }
+
+   // Hutan
+   if(n>0.78 && n<0.94 && distance>3){
+    graphics.fillStyle(0x234c2b,1);
+    graphics.fillCircle(x*tile+20,y*tile+20,11);
+    graphics.fillCircle(x*tile+42,y*tile+37,13);
+    graphics.fillStyle(0x765334,1);
+    graphics.fillRect(x*tile+18,y*tile+29,5,10);
    }
   }
- }catch(e){}
- mapData[12]='castle';
+ }
+
+ graphics.lineStyle(1,0xffffff,0.08);
+ for(let x=0;x<=columns;x++){
+  graphics.lineBetween(x*tile,0,x*tile,rows*tile);
+ }
+ for(let y=0;y<=rows;y++){
+  graphics.lineBetween(0,y*tile,columns*tile,y*tile);
+ }
+
+ scene.cameras.main.setBounds(
+  0,0,columns*tile,rows*tile
+ );
+
+ scene.cameras.main.setZoom(0.85);
+ scene.cameras.main.centerOn(
+  columns*tile/2,rows*tile/2
+ );
+
+ // Drag kamera
+ let dragging=false;
+ let previousX=0;
+ let previousY=0;
+
+ scene.input.on('pointerdown',p=>{
+  dragging=true;
+  previousX=p.x;
+  previousY=p.y;
+ });
+
+ scene.input.on('pointerup',()=>{
+  dragging=false;
+ });
+
+ scene.input.on('pointermove',p=>{
+  if(!dragging || !p.isDown)return;
+
+  const dx=p.x-previousX;
+  const dy=p.y-previousY;
+
+  scene.cameras.main.scrollX-=dx/
+  scene.cameras.main.zoom;
+
+  scene.cameras.main.scrollY-=dy/
+  scene.cameras.main.zoom;
+
+  previousX=p.x;
+  previousY=p.y;
+ });
+
+ // Zoom dengan mouse wheel
+ scene.input.on('wheel',(p,objects,dx,dy)=>{
+  scene.cameras.main.setZoom(
+   Phaser.Math.Clamp(
+    scene.cameras.main.zoom-dy*0.001,
+    0.35,1.8
+   )
+  );
+ });
 }
 
-function resetGame(){
- if(!confirm('Yakin ingin menghapus perkembangan kerajaan?'))return;
- state={...initial};
- mapData=Array(25).fill(null);
- mapData[12]='castle';
- saveGame(false);
- update();
- msg('Kerajaan baru telah dimulai.');
+function zoom(amount){
+ if(!worldScene)return;
+ const camera=worldScene.cameras.main;
+ camera.setZoom(
+  Phaser.Math.Clamp(camera.zoom+amount,0.35,1.8)
+ );
 }
 
-setInterval(()=>{
- state.wood+=state.lumber*5;
- state.stone+=state.mine*5;
- state.food+=state.farm*5;
- update();
- saveGame(false);
-},5000);
-
-loadGame();
-update();
+function resetCamera(){
+ if(!worldScene)return;
+ const camera=worldScene.cameras.main;
+ camera.centerOn(1920,1280);
+ camera.setZoom(0.85);
+}
 </script>
 </body>
 </html>
