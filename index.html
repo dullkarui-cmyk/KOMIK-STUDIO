@@ -174,6 +174,109 @@ function createWorld(){
   columns*tile/2,rows*tile/2
  );
 
+ 
+// =================================
+// IBU KOTA KERAJAAN
+// =================================
+
+const city = scene.add.container(1920,1280);
+
+// Bayangan kastil
+city.add(scene.add.ellipse(
+  0,35,230,145,0x17251d,0.4
+));
+
+// Jalan menuju gerbang
+city.add(scene.add.rectangle(
+  0,115,45,150,0xb99a69
+));
+
+// Tembok utama
+city.add(scene.add.rectangle(
+  0,15,210,115,0x9a9b91
+));
+
+// Bagian dalam benteng
+city.add(scene.add.rectangle(
+  0,5,175,85,0x777c75
+));
+
+// Menara kiri
+city.add(scene.add.rectangle(
+  -95,-35,48,105,0xb7b5a8
+));
+city.add(scene.add.rectangle(
+  -95,-94,55,32,0x754b39
+));
+city.add(scene.add.triangle(
+  -95,-119, -30,30, 30,30, 0,-35, 0x963e36
+));
+
+// Menara kanan
+city.add(scene.add.rectangle(
+  95,-35,48,105,0xb7b5a8
+));
+city.add(scene.add.rectangle(
+  95,-94,55,32,0x754b39
+));
+city.add(scene.add.triangle(
+  95,-119, -30,30, 30,30, 0,-35, 0x963e36
+));
+
+// Bangunan utama kastil
+city.add(scene.add.rectangle(
+  0,-30,105,120,0xb9b7a9
+));
+
+// Atap kastil
+city.add(scene.add.triangle(
+  0,-105,-65,35,65,35,0,-40,0x493c38
+));
+
+// Jendela
+city.add(scene.add.rectangle(
+  -24,-35,13,23,0x263d52
+));
+city.add(scene.add.rectangle(
+  24,-35,13,23,0x263d52
+));
+
+// Gerbang
+city.add(scene.add.rectangle(
+  0,65,45,45,0x493a2e
+));
+city.add(scene.add.rectangle(
+  0,72,24,32,0x201b19
+));
+
+// Bendera utama
+city.add(scene.add.rectangle(
+  0,-165,4,65,0xd5d1ba
+));
+city.add(scene.add.triangle(
+  20,-180,-20,12,20,12,-20,-12,0xb63b35
+));
+
+// Bendera menara
+city.add(scene.add.rectangle(
+  -95,-135,3,35,0xd5d1ba
+));
+city.add(scene.add.rectangle(
+  95,-135,3,35,0xd5d1ba
+));
+
+city.add(scene.add.text(
+  0,145,'IBU KOTA KERAJAAN',{
+    fontSize:'18px',
+    color:'#ffffff',
+    fontStyle:'bold',
+    stroke:'#17251d',
+    strokeThickness:4
+  }
+).setOrigin(0.5));
+
+scene.add.existing(city);
+
  // Drag kamera
  let dragging=false;
  let previousX=0;
