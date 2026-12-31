@@ -277,6 +277,53 @@ city.add(scene.add.text(
 
 scene.add.existing(city);
 
+ 
+// ===== PEKERJA KERAJAAN =====
+
+const workers = [];
+
+for (let i = 0; i < 5; i++) {
+  const worker = scene.add.container(
+    1920 + (i - 2) * 95,
+    1400 + (i % 2) * 65
+  );
+
+  const shadow = scene.add.ellipse(
+    0, 13, 24, 9, 0x18351d, 0.35
+  );
+
+  const body = scene.add.ellipse(
+    0, 0, 15, 24, 0x9b6339
+  );
+
+  const head = scene.add.circle(
+    0, -15, 8, 0xe5b58a
+  );
+
+  const hair = scene.add.arc(
+    0, -17, 8, 180, 360, false, 0x34251b
+  );
+
+  const legs = scene.add.rectangle(
+    0, 13, 13, 5, 0x49352c
+  );
+
+  worker.add([shadow, legs, body, head, hair]);
+  worker.setDepth(1400 + (i % 2) * 65);
+
+  workers.push(worker);
+
+  scene.tweens.add({
+    targets: worker,
+    x: worker.x + 55,
+    y: worker.y + (i % 2 === 0 ? 15 : -15),
+    duration: 1800 + i * 250,
+    yoyo: true,
+    repeat: -1,
+    ease: "Sine.inOut"
+  });
+}
+
  // Drag kamera
  let dragging=false;
  let previousX=0;
